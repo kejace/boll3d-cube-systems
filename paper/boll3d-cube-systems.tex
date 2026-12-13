@@ -1,0 +1,908 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,upref,booktabs,array}
+\usepackage[hyphens]{url}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+\hypersetup{pdftitle={Parametric rigidity and non-autonomous eight-face three-dimensional cube systems},
+ pdfsubject={Parametric and non-autonomous four-dimensionally consistent multiaffine cube equations}}
+\usepackage{enumitem}
+\setlist{topsep=3pt,partopsep=0pt,parsep=1pt,itemsep=1pt}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\emergencystretch=2em
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{problem}[theorem]{Problem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\K}{\mathbb K}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\GA}{\operatorname{GA}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\declsim}{\sim_{\mathrm{decl}}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% ---------------------------------------------------------------------
+% TikZ helpers.
+\tikzset{
+ box/.style={draw,thick,rounded corners=2pt,fill=gray!10,align=center,font=\scriptsize,inner sep=4pt},
+ leaf/.style={draw,thick,rounded corners=2pt,fill=white,align=center,font=\scriptsize,inner sep=4pt},
+ finalbox/.style={draw,very thick,rounded corners=2pt,fill=gray!22,align=center,font=\scriptsize\bfseries,inner sep=5pt}}
+% ---------------------------------------------------------------------
+\IfFileExists{gitrev.tex}{\input{gitrev.tex}}{\def\gitrev{unknown}}
+\title{Parametric rigidity and non-autonomous eight-face\\
+three-dimensional cube systems}
+\author{Kristoffer Josefsson}
+\date{Working draft, 9 December 2026\\ {\small commit \gitrev}}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We investigate parameter-dependent and non-autonomous eight-face multiaffine
+systems on the three-cube that are consistent around the four-cube, extending
+the autonomous classification of~\cite{Josefsson2026} toward a three-dimensional
+analogue of Adler--Bobenko--Suris spectral deformations and Boll's asymmetric
+quad systems~\cite{ABS2003,ABS2009,Boll2011,Boll2012}.
+
+First, we establish a diagonal specialization bridge from Zariski-generically
+consistent polynomial parametric rules to the autonomous list and prove exact
+all-order smooth-at-diagonal deformation laws across all seven irreducible
+autonomous families, matching exact first-order tangent-dimension computations.
+Second, allowing degeneration on parameter diagonals, we prove a complete
+bilinear Miwa $2$-cocycle theorem over every infinite field (without square
+roots or algebraic closure), unifying singular-diagonal Date--Jimbo--Miwa
+discrete BKP with non-gauge smooth-at-diagonal Miwa rules, alongside a sharp
+four-face versus parametric dichotomy in the degree-$\le2$ $(-,-,-)$ sector.
+Third, we prove two complementary unconditional rigidity theorems for
+Schwarzian BKP---in the $14$-dimensional $\mathrm{SL}_2$-invariant space over
+arbitrary parameter sets (including elliptic curves) and, dropping
+$\mathrm{SL}_2$-invariance altogether, on the three $(\mathbb Z/2)^3$-orbits of
+$\mathrm{sBKP}$---supported by exact rational tangent-rank and finite-field
+probes. Finally, placing eight independent equations on the facets of
+$\{0,1\}^4$, we classify the $10$-dimensional eight-face Miwa cocycle-gauge
+torus, construct a $9$-dimensional $\mathrm{PGL}_2^3$ two-twist eight-face
+$\mathrm{sBKP}$ family contrasted with unconditional projective rigidity of
+single-twist $\mathrm{sBKP}^\gamma$, exhibit mixed affine and edge-quadric
+four-cube systems alongside five mixed-family obstructions, and determine the
+$5$-dimensional eight-face and mixed-support quartic binomial laws. All
+theorems in this draft have been formally verified in Lean~4 using only the
+standard foundational axioms.
+\end{abstract}
+
+% =====================================================================
+\section{Introduction and setting}\label{sec:intro}
+
+In two dimensions, equipping quad equations with direction-dependent spectral
+parameters deforms the autonomous cross-ratio equation $Q_1(0)$ through
+$Q_1(\delta)$ and $Q_3(\delta)$ to the elliptic equation
+$Q_4$~\cite{ABS2003}, while placing distinct multiaffine equations on the six
+quad faces of a $3$-cube (or the faces of a $4$-cube) leads to the asymmetric
+and non-autonomous classifications of Adler--Bobenko--Suris~\cite{ABS2009} and
+Boll~\cite{Boll2011,Boll2012}. In three dimensions, the autonomous classification
+of multiaffine eight-vertex cube equations consistent around the four-cube
+without imposed cube symmetry or homogeneity was established
+in~\cite{Josefsson2026} (extending the cube-symmetric classification of Tsarev
+and Wolf~\cite{TW2008}). The present working draft develops the parametric and
+non-autonomous eight-face extensions of that classification and frames the
+remaining programme toward an exhaustive three-dimensional Boll classification.
+
+\subsection{The four-cube consistency test and autonomous building blocks}\label{sec:setting}
+Let $\K$ be a field. Index the vertices of the three-cube $\{0,1\}^3$ by slots
+$0,\dots,7$:
+\[
+ 0=000,\quad 1=100,\quad 2=010,\quad 3=001,\quad
+ 4=110,\quad 5=101,\quad 6=011,\quad 7=111,
+\]
+with Hamming weight $|v|$. Label the vertices of the four-cube $\{0,1\}^4$ by
+subsets $I\subseteq\{1,2,3,4\}$ with field values $x_I$; the eleven initial
+values are $x_\emptyset$, $x_i$, and $x_{ij}$ ($1\le i<j\le4$). Following the
+ordered three-dimensional cube-consistency test of Adler--Bobenko--Suris and
+Tsarev--Wolf~\cite{ABS2003,TW2008} and the non-autonomous multi-face paradigm
+of~\cite{ABS2009,Boll2011,Boll2012}, we formulate eight-face four-cube
+consistency as follows (matching the autonomous specialization
+in~\cite{Josefsson2026}).
+
+\begin{definition}[Multiaffine cube rules and eight-face generic agreement]\label{def:eight-face}
+A \emph{multiaffine cube rule} is a polynomial $P\in\K[X_0,\dots,X_7]$ of degree
+at most one in each variable, written $P=A(X_0,\dots,X_6)\,X_7+B(X_0,\dots,X_6)$
+with \emph{top slope} (or \emph{pivot}) $A$.
+An \emph{eight-face cube system} $\mathcal S=(Q_L,Q_U)$ assigns a multiaffine
+rule $Q_L(\ell)$ to each of the four \emph{lower three-faces}
+$\ell\in\{1,2,3,4\}$ (corresponding to the ordered triples
+$(123),(124),(134),(234)$ at the origin, with vertices ordered lexicographically
+as $(x_\emptyset,x_i,x_j,x_k,x_{ij},x_{ik},x_{jk},x_{ijk})$) and a multiaffine
+rule $Q_U(m)$ to each of the four \emph{upper three-faces} $m\in\{1,2,3,4\}$
+(the facet $\{x_m=1\}$ spanned by the remaining three directions in increasing
+order, receiving $x_m$, the three pair values $x_{mj}$, the three lower outputs
+$x_{mjk}$, and $x_{1234}$).
+
+An initial datum in $\K^{11}$ is \emph{eight-slope regular} for $\mathcal S$ if
+all four lower slopes and all four upper slopes are nonzero, yielding four
+candidates $x_{1234}^{(1)},\dots,x_{1234}^{(4)}$. The system $\mathcal S$
+\emph{generically agrees} ($\GA(\mathcal S)$) if there exists a nonzero
+polynomial $g$ in the eleven initial variables such that every datum with
+$g\ne0$ is eight-slope regular and satisfies
+$x_{1234}^{(1)}=\dots=x_{1234}^{(4)}$. An autonomous rule $P$ satisfies $\GA(P)$
+when the constant eight-face system placing $P$ on all eight facets satisfies
+$\GA$.
+\end{definition}
+
+Over an infinite field, clearing denominators gives the exact algebraic
+criterion~\cite{Josefsson2026}
+\begin{equation}\label{eq:ga-poly}
+ \GA(\mathcal S) \iff G(\mathcal S)\ne0 \;\wedge\;
+ C_{12}(\mathcal S)=C_{13}(\mathcal S)=C_{14}(\mathcal S)=0,
+\end{equation}
+where $G(\mathcal S)$ is the product of the eight cleared slopes and
+$C_{ij}(\mathcal S)$ are the cleared upper cross polynomials.
+
+By the unconditional autonomous classification of~\cite{Josefsson2026}, over an
+algebraically closed field of characteristic zero, every multiaffine polynomial
+$P$ satisfying $\GA(P)$ is equivalent under the declared equivalence
+$\declsim$ (generated by nonzero scalars, pole-avoiding common M\"obius
+pullbacks, direction reversal $\rho:1\leftrightarrow3,\,4\leftrightarrow6$, and
+admitted checkerboard twists) to a member of $\mathcal N=\mathcal N_{\mathrm g}\cup\mathcal N_{\mathrm i}$,
+where $\mathcal N_{\mathrm g}$ consists of guarded reducible/non-full-support
+content-times-kernel products and $\mathcal N_{\mathrm i}$ consists of seven
+irreducible full-support families:
+\begin{enumerate}[label=\textup{(\arabic*)},itemsep=1pt]
+\item \emph{Homogeneous affine rank-one forms:}
+$A(1,p,q,r,0)=\ell_{p,q,r}$ ($pqr\ne0$), where
+$\ell_{p,q,r}=X_0+pX_1+qX_2+rX_3+pqX_4+prX_5+qrX_6+pqrX_7$ and
+$A(s,p,q,r,c)=s\,\ell_{p,q,r}+c$;
+\item \emph{Essential affine rank-one forms:}
+$A(1,p,q,r,1)=\ell_{p,q,r}+1$ with $pqr\ne0$ and $(1+p)(1+q)(1+r)=0$;
+\item \emph{Miwa / discrete BKP~\cite{Miwa1982,DJM1983}:}
+$M_{1,r}=X_0X_7+r(X_1X_6-X_2X_5+X_3X_4)$ ($r\ne0$);
+\item \emph{Generic edge quadrics:}
+$E(1,r,0)$ ($r\ne0$), where
+$E(a,b,c)=(aX_0+bX_2+c)(bX_7+aX_5+c)-(aX_1+bX_4+c)(aX_3+bX_6+c)$;
+\item \emph{The exceptional edge quadric:} $E(1,-1,1)$;
+\item \emph{Seven complementary quartic binomials:}
+$B_A(\kappa)=X_A-\kappa X_{A^c}$ ($\kappa\ne0$) for
+\[
+ A\in\bigl\{\{0,1,6,7\},\{0,2,5,7\},\{0,3,4,7\},\{1,2,3,7\},
+ \{1,4,5,7\},\{2,4,6,7\},\{3,5,6,7\}\bigr\};
+\]
+\item \emph{Schwarzian BKP level twists~\cite{KS2002}:}
+$\mathrm{sBKP}^\gamma$ ($\gamma\in\mathrm{GL}_2(\K)$), obtained by clearing
+denominators in
+\[
+ \operatorname{cr}(X_1,X_3,X_2,\gamma X_7)
+ =\operatorname{cr}(\gamma^{-1}X_0,X_5,X_4,X_6),\qquad
+ \operatorname{cr}(a,b,c,d)=\frac{(a-b)(c-d)}{(b-c)(d-a)},
+\]
+with base equation $\mathrm{sBKP}=\mathrm{sBKP}^I$.
+\end{enumerate}
+
+\paragraph{Formal verification and computational observations.}
+All theorems, propositions, and lemmas in Sections~\ref{sec:o2p-setup}--\ref{sec:o2f}
+have been formally verified in Lean~4 using only the standard foundational axioms
+(propositional extensionality, classical choice, and quotient soundness), with
+no unproved placeholders and no trusted external evaluation. A few supplemental
+exact rational and finite-field computations (tangent-dimension probes, exact
+rational rank checks, and symbolic binomial support enumerations) are clearly
+identified in the text as computational observations rather than theorems.
+
+% =====================================================================
+\section{Parametric setup and smooth-at-diagonal deformations}\label{sec:o2p-setup}
+
+\begin{definition}[Parametric cube rules and covariance]\label{def:parametric}
+Fix a parameter set $A$ and a field $\K$. A \emph{parametric multiaffine cube
+rule} assigns to each triple $(a,b,c)\in A^3$ a multiaffine cube rule
+$P(a,b,c)\in\K[X_0,\dots,X_7]$. Given
+$\alpha=(\alpha_1,\alpha_2,\alpha_3,\alpha_4)\in A^4$, the associated
+\emph{opposite-equal four-face system} $\mathcal S(P,\alpha)$ places
+$P(\alpha_i,\alpha_j,\alpha_k)$ on the lower three-face $1\le i<j<k\le4$ and
+the same rule on its opposite upper face. We say that $P$ is:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item \emph{consistent on} $U\subseteq A^4$ if $\GA(\mathcal S(P,\alpha))$ holds
+  for every $\alpha\in U$;
+\item \emph{globally consistent} if $U=A^4$;
+\item \emph{Zariski-generically consistent} when $A=\K$ and consistency holds on
+  a nonempty Zariski-open subset of $\K^4$.
+\end{itemize}
+We distinguish three symmetry notions for parametric rules (the first adapted
+from~\cite{ABS2003} and the third from~\cite{DJM1983}):
+\emph{ABS-style reflection covariance} (reflecting cube direction $k$ multiplies
+$P(a,b,c)$ by $\varepsilon_k\in\{\pm1\}$ with $(a,b,c)$ fixed);
+\emph{$S_3$-covariance} (permuting the three cube directions and $(a,b,c)$
+simultaneously multiplies $P$ by $\sigma\in\{\pm1\}$); and
+\emph{DJM-style signed-reflection covariance} (reflecting direction $k$ while
+sending $\alpha_k\mapsto-\alpha_k$ multiplies $P$ by $\varepsilon_k\in\{\pm1\}$).
+\end{definition}
+
+Figure~\ref{fig:o2-param-landscape} contrasts the two halves of the parametric
+landscape.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.85, transform shape, >=Latex]
+ \node[box,anchor=north,text width=7.55cm,minimum height=1.32cm,align=center] (abs) at (3.85,6.0)
+   {\textbf{2D Quad Equations (ABS~\cite{ABS2003}):}\\
+    Spectral parameters deform $Q_1(0)\to Q_1(\delta)\to Q_3(\delta)\to Q_4$\\
+    (elliptic) inside the $(+,+)$ $\mathrm{SL}_2$-invariant quad space};
+ \node[font=\footnotesize\bfseries,above=2.5mm of abs]
+   {(a) 2D ABS deformation vs.\ 3D $\mathrm{sBKP}$ rigidity};
+
+ \node[finalbox,below=7.5mm of abs,text width=7.55cm,minimum height=4.55cm,align=left,font=\scriptsize] (rig)
+   {\textbf{3D Schwarzian BKP Rigidity (Thms.~\ref{thm:o2p-sl2}--\ref{thm:o2p-support}):}\\[5pt]
+    \textbf{1.} Catalan $C_4=14$ $\mathrm{SL}_2$-invariant space under $(\mathbb Z/2)^3$:\\
+    \quad $\mathbf{1_{(-,-,-)}=\K\cdot\mathrm{sBKP}} \;\oplus\; \mathbf{7_{(+,+,+)}} \;\oplus\; \mathbf{6_{\text{mixed}}}$\\[2pt]
+    \quad $\Rightarrow$ \textbf{Rigid over any set $A$} (incl.\ elliptic curves)\\[6pt]
+    \textbf{2.} \textbf{No $\mathrm{SL}_2$, no rationality} on $3$-dim $\mathrm{sBKP}$ support:\\
+    \quad $4$-face $\Rightarrow$ $\pm1$ sign gauge;\; polynomial $\Rightarrow$ pure $\mathrm{sBKP}$\\[6pt]
+    \textbf{3.} \textbf{Exact $\Q$-rank tangent rigidity:} nullity $4$ (scalars)\\
+    \quad in $30$-dim $(-,-,-)$ space (deg $1$--$7$, rank $116/120$)\\
+    \quad and $14$-dim $\mathrm{SL}_2$-invariant space (rank $52/56$)};
+
+ \draw[->,very thick,dashed] (abs.south) --
+   node[right=3pt,font=\scriptsize\itshape] {lift to $3\mathrm{D}$ on $\{0,1\}^4$} (rig.north);
+
+ \node[box,anchor=north,text width=7.55cm,minimum height=1.32cm,align=center] (mcoc) at (12.45,6.0)
+   {\textbf{4-Face Bilinear Miwa Theorem (Thm.~\ref{thm:o2p-miwa}):}\\
+    $15$ binomial eqs $\iff$ $2$-cocycle over \emph{every} infinite field $\K$\\
+    $a_{ijk}=\mu\phi_{ij}\phi_{ik},\;\; b_{ijk}=-\mu\phi_{ij}\phi_{jk},\;\; c_{ijk}=\mu\phi_{ik}\phi_{jk}$};
+ \node[font=\footnotesize\bfseries,above=2.5mm of mcoc]
+   {(b) Exact bilinear Miwa $2$-cocycle splitting};
+
+ \node[leaf,fill=gray!8,anchor=north,text width=3.3cm,minimum height=4.45cm,align=center]
+   (djm) at ([xshift=-1.95cm,yshift=-7.5mm]mcoc.south)
+   {\textbf{Singular at Diagonal}\\
+    ($\alpha_i=\alpha_j$ degenerates)\\[8pt]
+    $\mu=-1$,\\[3pt]
+    $\phi(u,v)=\dfrac{u-v}{u+v}$\\[8pt]
+    $\Downarrow$\\[6pt]
+    \textbf{Date--Jimbo--Miwa}\\
+    \textbf{Discrete BKP}\\[6pt]
+    $S_3$-covariant ($\sigma=+1$)\\
+    signed-refl.\ $(-1,-1,-1)$};
+
+ \node[leaf,fill=white,anchor=north,text width=3.3cm,minimum height=4.45cm,align=center]
+   (smooth) at ([xshift=1.95cm,yshift=-7.5mm]mcoc.south)
+   {\textbf{Smooth at Diagonal}\\
+    ($\phi(a,a)\ne0$ non-gauge)\\[8pt]
+    $\mu=+1$,\\[5pt]
+    $\phi(u,v)=u+v$\\[10pt]
+    $\Downarrow$\\[6pt]
+    \textbf{Smooth-Diagonal}\\
+    \textbf{Miwa Family}\\[6pt]
+    diagonal limit $M_{1,4a^2}$\\
+    explains $\dim T_{\mathrm{param}}=5$};
+
+ \coordinate (mdrop) at ($(mcoc.south)!0.5!(mcoc.south |- djm.north)$);
+ \draw[->,thick] (mcoc.south) -- (mdrop) -| (djm.north);
+ \draw[->,thick] (mcoc.south) -- (mdrop) -| (smooth.north);
+\end{tikzpicture}
+\caption{The parametric cube landscape (Sections~\ref{sec:o2p-setup}--\ref{sec:o2p-rigidity}).
+(a)~Contrasting $2\mathrm{D}$ ABS spectral deformations with the unconditional
+$3\mathrm{D}$ rigidity of Schwarzian BKP. (b)~Exact $2$-cocycle factorization
+of bilinear Miwa rules into singular-diagonal Date--Jimbo--Miwa BKP and
+non-gauge smooth-at-diagonal parameterized Miwa rules.}
+\label{fig:o2-param-landscape}
+\end{figure}
+
+When a polynomial parametric rule does not degenerate on the parameter
+diagonal $\alpha=(a,a,a,a)$, the autonomous classification~\cite{Josefsson2026}
+controls its diagonal limit directly:
+
+\begin{theorem}[Diagonal specialization bridge]\label{thm:o2p-bridge}
+Let $P$ be a polynomial parametric multiaffine rule over an infinite field $\K$
+that is Zariski-generically consistent. Then all three cleared parametric cross
+polynomials vanish at every $\alpha\in\K^4$; if the diagonal specialization
+$P_0=P(\,\cdot\,;a,a,a)$ is regular ($G(P_0)\ne0$), then $\GA(P_0)$ holds.
+Over an algebraically closed characteristic-zero field, $P_0\declsim R$ for some
+$R\in\mathcal N$ (and $R\in\mathcal N_{\mathrm i}$ if $P_0$ is irreducible of
+full support).
+\end{theorem}
+
+\begin{proof}
+Because $P$ depends polynomially on $(a,b,c)$, each cleared upper cross
+polynomial $C_{ij}(\mathcal S(P,\alpha))$ ($j\in\{2,3,4\}$) is a polynomial in
+the fifteen variables $(x,\alpha)\in\K^{11}\times\K^4$. By assumption, there is
+a nonempty Zariski-open subset $U=\{h(\alpha)\ne0\}\subset\K^4$ on which
+$\GA(\mathcal S(P,\alpha))$ holds. For every $\alpha\in U$, the polynomial
+criterion~\eqref{eq:ga-poly} over the infinite field $\K$ forces
+\[
+ C_{12}(\mathcal S(P,\alpha)) = C_{13}(\mathcal S(P,\alpha))
+  = C_{14}(\mathcal S(P,\alpha)) = 0 \qquad\text{in }\K[x].
+\]
+Hence every coefficient of $C_{1j}(\mathcal S(P,\alpha))$ as a polynomial in $x$
+vanishes on the nonempty open set $U\subset\K^4$, and therefore vanishes
+identically in $\K[\alpha]$ since $\K$ is infinite. Restricting along the
+parameter diagonal $\Delta=\{(a,a,a,a):a\in\K\}\hookrightarrow\K^4$ fits into
+the commutative diagram
+\[
+\begin{tikzcd}[column sep=4.5em,row sep=2.2em]
+ \Delta \arrow[r,hook] \arrow[d,"{P_0}"'] &
+ \K^4 \arrow[d,"{\mathcal S(P,\,\cdot\,)}"] \\
+ \{\text{autonomous cube rules}\} \arrow[r,hook,"{\text{const.}}"] &
+ \{\text{eight-face systems}\}
+\end{tikzcd}
+\]
+and yields $C_{12}(P_0)=C_{13}(P_0)=C_{14}(P_0)=0$ in $\K[x]$. Whenever
+$G(P_0)\ne0$, criterion~\eqref{eq:ga-poly} immediately gives $\GA(P_0)$, and the
+autonomous classification~\cite{Josefsson2026} places $P_0$ in
+$\mathcal N/\declsim$ (or $\mathcal N_{\mathrm i}/\declsim$ when $P_0$ is
+irreducible of full support).
+\end{proof}
+
+Around each irreducible normal form in $\mathcal N_{\mathrm i}$, we establish
+exact all-order smooth-at-diagonal deformation laws; these match the
+first-order parametric tangent dimensions $\dim T_{\mathrm{param}}$ computed
+modulo two $31$-bit primes (where trivial scalar multiples
+$(\alpha P_0,\beta P_0,\gamma P_0)$ contribute $3$ dimensions;
+Table~\ref{tab:o2-param-smooth}).
+
+\begin{theorem}[Exact smooth-at-diagonal parametric deformation laws]\label{thm:o2p-def}
+Let $\K$ be a field and $A$ any parameter set.
+\begin{enumerate}[label=\textup{(\roman*)},itemsep=1pt]
+\item \textbf{Affine rules:} $A(1,p(a),q(b),r(c),0)$ is consistent on the
+nonzero locus. For equal nonzero $p=q=r=f$ and arbitrary $c:A^3\to\K$ over an
+infinite field, $\GA(\mathcal S(P,\alpha))$ holds iff
+$(1+f(\alpha_1))c(\alpha_2,\alpha_3,\alpha_4)$ equals its three cyclic
+analogues; at $f\equiv-1$, $c(a,b,c)$ is arbitrary.
+\item \textbf{Edge quadrics (middle-parameter law):} for
+$P(a,b,c)=E(u(b),v(b),w(b))$ with $u,v\ne0$ over an infinite field,
+$\GA(\mathcal S(P,\alpha))$ holds iff
+$w(\alpha_2)(u(\alpha_3)+v(\alpha_3))=w(\alpha_3)(u(\alpha_2)+v(\alpha_2))$.
+Thus $E(1,r(b),0)$ and $E(1,-1,w(b))$ deform freely in the middle parameter,
+while varying $r$ in the first parameter fails in characteristic zero.
+\item \textbf{Quartic binomials:} $B_{1237}(\kappa(a,b,c))$ is consistent for
+arbitrary nonzero $\kappa(a,b,c)$. Over an infinite field,
+$B_{0167},B_{0257},B_{0347}$ are consistent iff $\kappa^2$ is independent of
+the $1$st, $2$nd, or $3$rd parameter respectively, and
+$B_{1457},B_{2467},B_{3567}$ iff $\kappa^2$ depends only on the $1$st, $2$nd,
+or $3$rd parameter respectively (Table~\ref{tab:o2-param-smooth}).
+\item \textbf{Directional M\"obius gauges of $\mathrm{sBKP}$:} in
+characteristic zero, directional scaling
+$x_v\mapsto(\prod_{m\in v}m(\alpha_m))x_v$ and translation
+$x_v\mapsto x_v+\sum_{m\in v}t(\alpha_m)$ preserve consistency for
+$\mathrm{sBKP}$ (and scaling does so for $\mathrm{sBKP}^{\diag(\mu,1)}$ over
+algebraically closed $\K$).
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{5pt}
+\caption{Smooth-at-diagonal parametric deformations across all seven families
+of $\mathcal N_{\mathrm i}$. First-order tangent dimensions
+$\dim T_{\mathrm{param}}$ are computational observations modulo two $31$-bit
+primes; the all-order deformation laws are proved in Theorems~\ref{thm:o2p-def}
+and~\ref{thm:o2p-miwa}. ``Non-reduced junction'' indicates a point where
+distinct strata meet and the Zariski tangent dimension exceeds that of the
+smooth branch.}
+\label{tab:o2-param-smooth}
+\begin{tabular}{@{}L{3.9cm}ccL{8.2cm}@{}}
+\toprule
+$\mathcal N_{\mathrm i}$ representative $P_0$ & $\dim T_{\mathrm{param}}$ & Proj.\ dim & Exact all-order deformation family\\
+\midrule
+Affine $\ell_{2,3,5}$ / ess.\ $\ell_{-1,3,5}+1$ & $6$ & $3$ & $\ell_{p(\alpha),q(\beta),r(\gamma)}$ (plus $c$ constrained by $1+f$)\\
+Sign char.\ $\ell_{-1,-1,-1}+1$ & $21$ & $18$ & Non-reduced junction; arbitrary $c(\alpha,\beta,\gamma)$ on affine branch\\
+Miwa $M_{1,3}$ & $5$ & $2$ & Cocycle $\phi(\alpha,\beta)$ with $\phi(a,a)\ne0$ (e.g.\ $\phi(u,v)=u+v$)\\
+Edge $E(1,3,0)$ / $E(1,-1,1)$ & $4$ & $1$ & Middle parameter $\beta$ only ($r(\beta)$ or $c(\beta)$)\\
+Parity binomial $B_{1237}(3)$ & $6$ & $3$ & Arbitrary nonzero $\kappa(\alpha,\beta,\gamma)$ ($\kappa=1$: non-reduced, dim $24$)\\
+Face-diag.\ $B_{0167},B_{0257},B_{0347}$ & $5$ & $2$ & $\kappa^2$ independent of $1$st / $2$nd / $3$rd parameter\\
+Rigid facet $B_{1457},B_{2467},B_{3567}$ & $4$ & $1$ & $\kappa^2$ depends only on $\alpha$ / $\beta$ / $\gamma$\\
+Schwarzian BKP $\mathrm{sBKP}$ & $6$ & $3$ & \textbf{Pure gauge:} $3$-dim directional $\mathfrak{sl}_2$ M\"obius gauge\\
+Level twist $\mathrm{sBKP}^\gamma$ ($\gamma\ne I$) & $4$ & $1$ & \textbf{Pure gauge:} $1$-dim centralizer $Z_{\mathfrak{sl}_2}(\gamma)$ gauge\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
+\section{\texorpdfstring{Complete bilinear Miwa $2$-cocycle and degree-$\le2$ dichotomy}{Complete bilinear Miwa 2-cocycle and degree at most 2 dichotomy}}\label{sec:o2p-miwa}
+Allowing degeneration on parameter diagonals $\alpha_i=\alpha_j$ unlocks the
+classic bilinear Date--Jimbo--Miwa discrete BKP
+equation~\cite{Miwa1982,DJM1983} and its symmetric and elliptic-coefficient
+deformations~\cite{LNSZ2021}. Consider a four-face normalized Miwa system
+placing $X_0X_7+a_f X_1X_6+b_f X_2X_5+c_f X_3X_4$ on lower face
+$f\in\{1,2,3,4\}$ (corresponding to the ordered triples
+$(123),(124),(134),(234)$) and its opposite upper face.
+
+\begin{theorem}[Complete bilinear Miwa $2$-cocycle theorem]\label{thm:o2p-miwa}
+Let $\K$ be an infinite field and $a,b,c:\{1,2,3,4\}\to\K$.
+\begin{enumerate}[label=\textup{(\roman*)},itemsep=1pt]
+\item The four-face Miwa system satisfies $\GA$ iff fifteen explicit
+binomial compatibility equations in $(a_f,b_f,c_f)$ hold.
+\item When all twelve coefficients $a_f,b_f,c_f$ are nonzero, over
+\emph{every} infinite field $\K$ (no square roots or algebraic closure needed),
+$\GA$ holds if and only if there exist $\mu\in\K^\times$ and six edge weights
+$\phi_{ij}\in\K^\times$ ($1\le i<j\le4$) such that on every face $(i,j,k)$,
+\begin{equation}\label{eq:miwa-cocycle}
+ a_{ijk} = \mu\,\phi_{ij}\phi_{ik},\qquad
+ b_{ijk} = -\mu\,\phi_{ij}\phi_{jk},\qquad
+ c_{ijk} = \mu\,\phi_{ik}\phi_{jk}.
+\end{equation}
+\item Conversely, for any field $\K$, parameter set $A$, $\mu\in\K$, and
+$\phi:A\times A\to\K$, the cocycle Miwa rule defined by~\eqref{eq:miwa-cocycle}
+is globally consistent on $A^4$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We outline the sparse-probe extraction in~(i) and give the complete algebraic
+proof of~(ii) and~(iii), highlighting why no square roots are needed.
+
+\paragraph{Step 1: Sparse weight-$2$ probes and the fifteen binomial relations.}
+For a normalized Miwa rule $X_0X_7+a_f X_1X_6+b_f X_2X_5+c_f X_3X_4$, the top
+slope on every lower face $L_\ell$ is $x_\emptyset$, and on every upper face
+$U_m$ is $x_m$. Consequently, any initial datum with $x_\emptyset=x_1=x_2=x_3=x_4=1$
+is automatically eight-slope regular for arbitrary weight-$2$ values
+$x_{ij}\in\K$. Over an infinite field, generic agreement therefore implies exact
+agreement $x_{1234}^{(1)}=\dots=x_{1234}^{(4)}$ at every such probe. Setting
+exactly two of the six pair variables $x_{ij}$ to~$1$ and the other four to~$0$
+isolates each of the fifteen binomial relations; conversely, clearing
+denominators shows that those fifteen binomial identities annihilate all three
+cross polynomials $C_{12},C_{13},C_{14}$ identically, establishing~(i).
+
+\paragraph{Step 2: Rational $2$-cocycle factorization without square roots.}
+Index the four faces $(123),(124),(134),(234)$ by $f=1,2,3,4$, and assume all
+twelve coefficients $a_f,b_f,c_f$ are nonzero. Among the fifteen binomial
+equations of~(i), six directly govern the face ratios:
+\begin{align*}
+ a_1 a_4 + c_1 b_2 &= 0, &
+ a_1 b_4 + b_1 b_3 &= 0, &
+ a_1 c_2 + b_2 a_3 &= 0,\\
+ a_1 c_3 + a_2 b_3 &= 0, &
+ b_1 a_3 + c_1 a_2 &= 0, &
+ a_1 c_4 - b_2 b_3 &= 0.
+\end{align*}
+Notice that the cocycle~\eqref{eq:miwa-cocycle} is invariant under rescaling
+$(\mu,\phi_{ij})\mapsto(t^{-2}\mu,\,t\,\phi_{ij})$, so we may fix the gauge
+$\phi_{12}:=1$ and read off the remaining seven parameters purely rationally
+from faces $1,2,3$:
+\[
+ \mu := -\frac{a_1 b_1}{c_1},\qquad
+ \phi_{13} := -\frac{c_1}{b_1},\qquad
+ \phi_{14} := \frac{a_2}{\mu},\qquad
+ \phi_{23} := \frac{c_1}{a_1},\qquad
+ \phi_{24} := -\frac{b_2}{\mu},\qquad
+ \phi_{34} := -\frac{b_3}{a_1}.
+\]
+Every factor lies in $\K^\times$ with no root extractions. Direct substitution
+immediately reproduces the first five entries $(a_1,b_1,c_1,a_2,b_2)$ and $b_3$
+by definition:
+\begin{align*}
+ \mu\phi_{12}\phi_{13} &= \Bigl(-\frac{a_1 b_1}{c_1}\Bigr)\!\Bigl(-\frac{c_1}{b_1}\Bigr) = a_1, &
+ -\mu\phi_{12}\phi_{23} &= \frac{a_1 b_1}{c_1}\cdot\frac{c_1}{a_1} = b_1, &
+ \mu\phi_{13}\phi_{23} &= c_1,
+\end{align*}
+and similarly $\mu\phi_{12}\phi_{14}=a_2$, $-\mu\phi_{12}\phi_{24}=b_2$, and
+$-\mu\phi_{13}\phi_{34}=-(-a_1 b_1/c_1)(-c_1/b_1)(-b_3/a_1)=b_3$. The remaining
+six face coefficients follow directly from the six binomial relations above:
+\begin{align*}
+ \mu\phi_{14}\phi_{24} &= -\frac{a_2 b_2}{\mu} = \frac{c_1 a_2 b_2}{a_1 b_1} = -\frac{b_2 a_3}{a_1} = c_2, &
+ \mu\phi_{13}\phi_{14} &= -\frac{c_1 a_2}{b_1} = a_3, &
+ \mu\phi_{14}\phi_{34} &= -\frac{a_2 b_3}{a_1} = c_3,\\
+ \mu\phi_{23}\phi_{24} &= -\frac{c_1 b_2}{a_1} = a_4, &
+ -\mu\phi_{23}\phi_{34} &= -\frac{b_1 b_3}{a_1} = b_4, &
+ \mu\phi_{24}\phi_{34} &= \frac{b_2 b_3}{a_1} = c_4,
+\end{align*}
+where the first identity substitutes $c_1 a_2 = -b_1 a_3$ and then $b_2 a_3 = -a_1 c_2$,
+and the other five match the remaining relations verbatim.
+
+\paragraph{Step 3: Converse and universal parametric consistency.}
+Conversely, substituting~\eqref{eq:miwa-cocycle} into all fifteen binomial
+relations of~(i) makes every relation hold as a polynomial identity in
+$\mathbb Z[\mu,\phi_{ij}]$, independent of the base field $\K$. Evaluating
+$\phi_{ij}=\phi(\alpha_i,\alpha_j)$ for any parameter set $A$ and any
+$\phi:A\times A\to\K$ therefore yields global consistency on $A^4$, proving the
+converse of~(ii) and all of~(iii).
+\end{proof}
+
+Theorem~\ref{thm:o2p-miwa} separates two regimes of the same cocycle law:
+setting $\mu=-1$ and $\phi(u,v)=(u-v)/(u+v)$ yields \emph{Date--Jimbo--Miwa
+discrete BKP}, which is $S_3$-covariant ($\sigma=+1$),
+signed-reflection covariant with $\varepsilon=(-1,-1,-1)$, and degenerates on
+$a=b$ to a two-term binomial; whereas setting $\mu=1$ and $\phi(u,v)=u+v$
+yields the non-gauge \emph{smooth-at-diagonal Miwa family},
+which is globally consistent with nondegenerate
+diagonal limit $M_{1,4a^2}$ and accounts for both projective tangent directions
+in $\dim T_{\mathrm{param}}(M_{1,3})=5=3+2$.
+
+In degree $\le2$, the $4$-dimensional $(-,-,-)$ reflection-antisymmetric
+subspace is spanned by the linear sign character
+$d_0=X_0-X_1-X_2-X_3+X_4+X_5+X_6-X_7$ and three quadratic forms
+$d_1=X_1X_2-X_0X_4-X_5X_6+X_3X_7$,
+$d_2=X_1X_3-X_0X_5-X_4X_6+X_2X_7$,
+$d_3=X_2X_3-X_4X_5-X_0X_6+X_1X_7$. Here a single four-cube admits nontrivial
+quadratic solutions that are completely obstructed parametrically:
+
+\begin{theorem}[Four-face vs.\ parametric dichotomy in degree $\le2$ $(-,-,-)$]\label{thm:o2p-deg2}
+Let $\K$ be an infinite field with $2\ne0$.
+\begin{enumerate}[label=\textup{(\roman*)},itemsep=1pt]
+\item On a single four-cube, a four-face system $\sum_{m=0}^3 c_m(f)d_m$ with
+$c_0(f)\ne0$ satisfies $\GA$ iff $(c_1/c_0,c_2/c_0,c_3/c_0)$ lies on one of
+three $1$-parameter pairing branches corresponding to the partitions
+$\{1,2\}|\{3,4\}$, $\{1,3\}|\{2,4\}$, $\{1,4\}|\{2,3\}$; the same branches
+remain consistent in the pure quadratic locus $c_0=0$.
+\item For a parametric rule over any infinite set $A$, even assuming
+consistency only on injective $4$-tuples $\alpha:\{1,2,3,4\}\hookrightarrow A$,
+a five-point combinatorial obstruction forces $c_1=c_2=c_3=0$ on all distinct
+triples, and no pure quadratic $(-,-,-)$ parametric rule is globally consistent.
+\item No nontrivial middle-parameterized edge quadric $E(1,r(\beta),k(\beta))$
+($r\not\equiv0$) is $S_3$-covariant for any character $\sigma\ne0$.
+\end{enumerate}
+\end{theorem}
+
+% =====================================================================
+\section{Unconditional rigidity of Schwarzian BKP}\label{sec:o2p-rigidity}
+Does Schwarzian BKP admit a nontrivial spectral-parameter deformation---a
+three-dimensional analogue of $Q_3(\delta)$ or the elliptic $Q_4$
+of~\cite{ABS2003} (even though discrete BKP itself admits elliptic $\tau$-function
+analogues~\cite{ShiFeng2026})? Two complementary unconditional rigidity theorems
+rule this out in two fundamental ambient spaces.
+
+\begin{theorem}[$\mathrm{SL}_2$-invariant rigidity over arbitrary parameter sets]\label{thm:o2p-sl2}
+Let $\K$ be any field with $2\ne0$. Inside the $C_4=14$-dimensional space of
+$\mathrm{SL}_2$-invariant multiaffine polynomials on the $3$-cube (concentrated
+in homogeneous degree $4$), the reflection group $(\mathbb Z/2)^3$ decomposes
+as $14=1_{(-,-,-)}\oplus 7_{(+,+,+)}\oplus 6_{\mathrm{mixed}}$:
+\begin{enumerate}[label=\textup{(\roman*)},itemsep=1pt]
+\item Without assuming $S_3$-invariance, the $(-,-,-)$ reflection-antisymmetric
+$\mathrm{SL}_2$-invariant subspace is $1$-dimensional, spanned solely by
+$\mathrm{sBKP}$, and every other non-$(+,+,+)$ reflection character has
+$\mathrm{SL}_2$-invariant dimension at most $1$.
+\item Consequently, for \emph{any} parameter set $A$ whatsoever (including an
+elliptic curve), every pointwise $\mathrm{SL}_2$-invariant and
+$(-,-,-)$-reflection-covariant parametric family $P(a,b,c)$ is pointwise a
+scalar multiple of constant $\mathrm{sBKP}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Identify a multiaffine $3$-cube polynomial $P=\sum_{S\subseteq\{0,\dots,7\}}
+c_S X_S$ with its coefficient vector $c\in\K^{256}$. On multiaffine polynomials,
+diagonal $\mathrm{SL}_2$-invariance is generated infinitesimally by homogeneity
+of degree~$4$ ($c_S=0$ whenever $|S|\ne4$, cutting out a $\binom{8}{4}=70$-dimensional
+subspace) together with annihilation by the raising and lowering operators
+(common translation and common inversion):
+\[
+ (E c)_T := \sum_{v\notin T} c_{T\cup\{v\}} = 0 \quad (|T|=3),
+ \qquad
+ (F c)_T := \sum_{v\in T} c_{T\setminus\{v\}} = 0 \quad (|T|=5).
+\]
+Over any field with $2\ne0$, the simultaneous kernel $\ker E \cap \ker F$ on the
+$70$-dimensional degree-$4$ space has dimension equal to the fourth Catalan
+number $C_4=\frac{1}{5}\binom{8}{4}=14$ (classically, the $\mathrm{SL}_2$-invariant
+subspace of $(\K^2)^{\otimes 8}$ spanned by non-crossing pairings).
+
+Because the cube reflections $r_1,r_2,r_3$ commute with the diagonal
+$\mathrm{SL}_2$ action, the group $(\mathbb Z/2)^3$ acts on this $14$-dimensional
+space and (since $2\ne0$) decomposes it into eight character eigenspaces.
+Direct linear elimination on the $(\mathbb Z/2)^3$-orbits of $4$-element subsets
+of $\{0,\dots,7\}$ shows that in the $(-,-,-)$ character, the equations
+$E c = F c = 0$ leave a $1$-dimensional kernel spanned by $\mathrm{sBKP}$
+(whose invariance and antisymmetry follow directly from its cross-ratio
+definition). Conjugating by $S_3$-permutations of the three cube directions
+transports the corresponding rank bounds across all six mixed characters
+$(\pm,\pm,\pm)\notin\{(+,+,+),(-,-,-)\}$, proving each has dimension at most~$1$
+(in fact exactly~$1$), while the remaining $7$ dimensions sit in $(+,+,+)$. This
+establishes~(i).
+
+For~(ii), fix any parameter set $A$ and any triple $(a,b,c)\in A^3$. Since
+$P(a,b,c)$ lies in the $(-,-,-)$ $\mathrm{SL}_2$-invariant subspace at every
+point $(a,b,c)$, part~(i) forces $P(a,b,c)=\lambda(a,b,c)\,\mathrm{sBKP}$ for a
+scalar $\lambda(a,b,c)\in\K$, with no regularity, rationality, or algebraic
+assumption on $A$ whatsoever.
+\end{proof}
+
+Dropping $\mathrm{SL}_2$-invariance altogether, the $24$ monomials of
+$\mathrm{sBKP}$ decompose into three $8$-term $(\mathbb Z/2)^3$-orbits
+$e_1,e_2,e_4$ with $\mathrm{sBKP}=e_1-e_2+e_4$.
+
+\begin{theorem}[Unconditional $\mathrm{sBKP}$-support rigidity without $\mathrm{SL}_2$]\label{thm:o2p-support}
+Let $\mathrm{char}\,\K=0$ and consider rules $u\,e_1+v\,e_2+w\,e_4$ on the
+three $(\mathbb Z/2)^3$-orbits of $\mathrm{sBKP}$.
+\begin{enumerate}[label=\textup{(\roman*)},itemsep=1pt]
+\item A full-support four-face system $(u_f,v_f,w_f)_{f=1}^4$ satisfies $\GA$
+iff it is a facewise scalar multiple of a discrete directional sign gauge
+$x_I\mapsto(\prod_{k\in I}m_k)x_I$ with $m=(1,m_2,m_3,m_4)\in\{\pm1\}^4$,
+acting on face $(i,j,k)$ by $v_{ijk}=-m_im_ju_{ijk}$ and
+$w_{ijk}=m_im_ku_{ijk}$.
+\item Over any nonempty set $A$, a full-support parametric rule is globally
+consistent iff $v(a,b,c)=-m(a)m(b)u(a,b,c)$ and $w(a,b,c)=m(a)m(c)u(a,b,c)$ for
+some $m:A\to\{\pm1\}$.
+\item For nonzero polynomials $u,v,w\in\K[\alpha,\beta,\gamma]$,
+Zariski-generic consistency eliminates even the sign gauge and forces
+$v=-u$ and $w=u$ identically.
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Computational observations on infinitesimal rigidity and $(+,+,+)$ probes.}
+Beyond Theorems~\ref{thm:o2p-sl2}--\ref{thm:o2p-support}, supplemental exact
+rational rank computations show that the
+four-face tangent space $T_{\mathrm{4\text{-}face}}(\mathrm{sBKP})$ has nullity
+exactly $4$ (pure facewise scalar multiples only) inside the $32$-dimensional
+space of four-tuples of homogeneous degree-$4$ $(-,-,-)$-signed rules (rank
+$28/32$), inside the $56$-dimensional space of four-tuples of
+$\mathrm{SL}_2$-invariant rules (rank $52/56$), and inside the $120$-dimensional
+space of four-tuples of $(-,-,-)$-signed rules across all degrees $1$--$7$
+(rank $116/120$). In the full $1024$-dimensional space $(\mathbb A^{256})^4$,
+dual-prime linear-algebra computations give
+$\dim T_{\mathrm{4\text{-}face}}(\mathrm{sBKP})=16$ ($4$ facewise scalars plus
+$12$ directional $\mathfrak{sl}_2$ gauges). Exhaustive finite-field searches
+over $\mathbb P^1(\mathbb F_{13})$ and $\mathbb P^4(\mathbb F_5)$ inside the
+$7$-dimensional $(+,+,+)$ $\mathrm{SL}_2$-invariant space (the natural
+$3\mathrm{D}$ analogue of the ambient space of $2\mathrm{D}$ $Q_1(0)$) likewise
+found no consistent nonlinear equations.
+
+% =====================================================================
+\section{Non-autonomous eight-face and mixed-family systems}\label{sec:o2f}
+Placing eight independent multiaffine equations on the eight three-cube facets
+of $\{0,1\}^4$ uncovers genuinely non-autonomous and mixed-family $3\mathrm{D}$
+phenomena.
+
+\begin{definition}[Two-twist Schwarzian BKP and mixed-family face patterns]\label{def:two-twist-mixed}
+For $g_L,g_R\in\mathrm{GL}_2(\K)$, the \emph{two-twist Schwarzian BKP rule}
+$\mathrm{sBKP}^{g_L,g_R}$ is the multiaffine polynomial obtained by clearing
+denominators in
+\[
+ \operatorname{cr}(X_1,X_3,X_2,g_R X_7)
+  = \operatorname{cr}(g_L X_0,X_5,X_4,X_6),
+\]
+recovering the autonomous level twist $\mathrm{sBKP}^\gamma$ when
+$g_L=\operatorname{adj}(\gamma)$ and $g_R=\gamma$.
+For opposite-equal four-face systems on $\{0,1\}^4$ (with lower/upper face pairs
+indexed $1=(123)$, $2=(124)$, $3=(134)$, $4=(234)$), a \emph{type-\textup{AABB}
+assignment} places one family on faces $1,2$ and a second family on faces $3,4$,
+while a \emph{type-\textup{AAAB} assignment} places one family on faces $1,2,3$
+and a second family on face $4$.
+\end{definition}
+
+\begin{theorem}[Eight-face Miwa cocycle torus and Schwarzian BKP dichotomy]\label{thm:o2f-miwa-sbkp}
+Let $\K$ be a field.
+\begin{enumerate}[label=\textup{(\roman*)},itemsep=1pt]
+\item \textbf{Eight-face Miwa ($10$-dim cocycle-gauge torus):} over any
+infinite field $\K$, an eight-face normalized Miwa system placing
+$X_0X_7+a_L(\ell)X_1X_6+b_L(\ell)X_2X_5+c_L(\ell)X_3X_4$ on lower face
+$\ell\in\{1,2,3,4\}$ and $X_0X_7+a_U(m)X_1X_6+b_U(m)X_2X_5+c_U(m)X_3X_4$ on
+upper face $m\in\{1,2,3,4\}$ satisfies $\GA$ iff twenty-one explicit bilinear
+compatibility equations hold. On the nonzero torus (no algebraic closure
+needed), this holds iff the $24$ coefficients factor through the
+$10$-dimensional cocycle-gauge family with nonzero
+$(\mu_L,\mu_U,u_1,\dots,u_4,\varphi_{12},\dots,\varphi_{34})$:
+\begin{align*}
+ (a_L,b_L,c_L)_{(i,j,k)} &= \bigl(\mu_L u_i\varphi_{ij}\varphi_{ik},\;
+   -\mu_L u_j\varphi_{ij}\varphi_{jk},\; \mu_L u_k\varphi_{ik}\varphi_{jk}\bigr),\\
+ (a_U,b_U,c_U)_{m;(i,j,k)} &= \mu_U u_m^{-1}\bigl(\varphi_{ij}\varphi_{ik},\;
+   -\varphi_{ij}\varphi_{jk},\; \varphi_{ik}\varphi_{jk}\bigr).
+\end{align*}
+In particular, placing $M_{1,r_L}$ on all lower faces and $M_{1,r_U}$ on all
+upper faces agrees over every field for completely independent $r_L,r_U\in\K$.
+\item \textbf{$9$-dim $\mathrm{PGL}_2^3$ two-twist eight-face $\mathrm{sBKP}$:}
+in characteristic zero, placing $\mathrm{sBKP}^{g_L,g_R}$ on all lower faces
+and $\mathrm{sBKP}^{\operatorname{adj}(g_R),g_R'}$ on all upper faces satisfies
+$\GA$ for any $g_L,g_R,g_R'\in\mathrm{GL}_2(\K)$.
+\item \textbf{Eight-face and four-face $\mathrm{sBKP}^\gamma$ rigidity:}
+specializing to $\mathrm{sBKP}^\gamma=\mathrm{sBKP}^{\operatorname{adj}(\gamma),\gamma}$,
+in characteristic zero an eight-face system placing $\mathrm{sBKP}^{\gamma_f}$
+on each facet (or a four-face opposite-equal system) with invertible twists
+satisfies $\GA$ iff all twists are projectively equal.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Vertex-gauge interpretation modulo $\mathrm{PGL}_2^{16}$]\label{rem:o2f-pgl2}
+Parts~\textup{(i)} and~\textup{(ii)} of Theorem~\ref{thm:o2f-miwa-sbkp} are
+transparently understood modulo the $16$-vertex M\"obius gauge group
+$\mathrm{PGL}_2(\K)^{16}$ acting independently on the $16$ vertices of
+$\{0,1\}^4$. Over every field $\K$, scaling the $16$ vertices by nonzero
+scalars preserves and reflects $\GA$ identically, and for general vertex-wise
+M\"obius transformations $g = (g_v)_{v \in \{0,1\}^4}$, the exact slope
+identity
+\[
+  \operatorname{slope}(g \cdot Q)(y)
+  = \Bigl(\prod_{s < 7}(c_s y_s + d_s)\Bigr)\,A(x)\,\bigl(a_7 - c_7\,\operatorname{out}_Q(x)\bigr)
+\]
+shows that $g \cdot S$ satisfies $\GA$ if and only if no face output of $S$ is
+identically $g_t(\infty)$. Under this gauge equivalence, the $10$-dimensional
+eight-face Miwa cocycle torus and the $9$-dimensional two-twist $\mathrm{sBKP}$
+family are exact vertex-gauge orbits of their autonomous normal forms.
+\end{remark}
+
+\begin{theorem}[Signed-graph rainbow-tree theorem and $\mathrm{sBKP}$ sign-twist obstruction]\label{thm:o2f-w8-sbkp}
+\begin{enumerate}[label=\textup{(\roman*)},itemsep=1pt]
+\item \textbf{Signed-graph lemma for all $n \ge 3$:} let $\mathrm{char}\,\K \neq 2$, and on the $n$-cube $Q_n$ choose for each direction $d \in \{1,\dots,n\}$ a $+$-edge $P_d$ ($e_u + e_v$) and a $-$-edge $M_d$ ($e_u - e_v$) of direction $d$. Then $\operatorname{rank}\{P_d, M_d : 1 \le d \le n\} \ge n + 1$, with equality if and only if $P_d = M_d$ for every $d$ and the $n$ edges form a rainbow tree (failing at $n = 2$ via the balanced $4$-cycle). Consequently, every eight-face Walsh-binomial system satisfying $\GA$ has opposite-equal supports whose dual edges form a rainbow tree avoiding $0$.
+\item \textbf{Support-level $\mathrm{sBKP}$ gauge orbit and $\mathbb{Z}/2$ obstruction:} the $22$-dimensional multiplicative vertex-scaling and face-scalar gauge group acts with log-rank $22$ on the $192$-parameter $\mathrm{sBKP}$-support space while preserving $\GA$, whereas the out-of-gauge $\mathbb{Z}/2$ sign-twist coset fails $\GA$ (witnessed by an explicit rational evaluation).
+\end{enumerate}
+\end{theorem}
+
+The eight-face Miwa cocycle torus extends the four-face cocycle of
+Theorem~\ref{thm:o2p-miwa} by separating the lower and upper scale parameters
+$(\mu_L,\mu_U)$ and introducing four vertex-direction gauges $(u_1,\dots,u_4)$,
+fitting into the commutative embedding of nonzero tori
+\[
+\begin{tikzcd}[column sep=5.0em,row sep=2.2em]
+ (\K^\times)^7 \arrow[r,hook,"{\mu_L=\mu_U,\;u_m=1}"] \arrow[d,"{\text{Thm.~\ref{thm:o2p-miwa}}}"'] &
+ (\K^\times)^{12} \arrow[d,"{\text{Thm.~\ref{thm:o2f-miwa-sbkp}(i)}}"] \\
+ \{\text{4-face Miwa systems}\} \arrow[r,hook,"{\text{opp.-equal}}"] &
+ \{\text{8-face Miwa systems}\}
+\end{tikzcd}
+\]
+(where the $2$-dimensional scaling kernel on $(\mu_L,\mu_U,u_m,\varphi_{ij})$
+leaves a $10$-dimensional image, restricting to the $6$-dimensional image of
+Theorem~\ref{thm:o2p-miwa}).
+
+\begin{proof}[Proof outline for parts~\textup{(ii)--(iii)}]
+In part~\textup{(ii)}, solving each lower face applies $g_R^{-1}$ to the
+cross-ratio output $x_{ijk}$; feeding those four outputs into the upper faces
+applies $\operatorname{adj}(g_R)\propto g_R^{-1}$ to the opposite bottom vertex
+$x_m$ while cancelling $g_R$ identically in the cross-ratio ratios, leaving
+$g_R'$ free on the shared top vertex $x_{1234}$. For part~\textup{(iii)},
+evaluating the cross identity on an explicit one-parameter initial slice forces
+adjacent faces to carry projectively equal twists, and applying $S_4$ direction
+swaps propagates that projective equality across a $7$-edge spanning tree of all
+eight facets of $\{0,1\}^4$.
+\end{proof}
+
+Mixing distinct irreducible families on different faces of $\{0,1\}^4$ produces
+genuine mixed-family $3\mathrm{D}$ Boll systems
+(analogous to~\cite{Boll2011,Boll2012}), sharply delimited by five obstruction
+theorems:
+
+\begin{theorem}[Mixed-family $3\mathrm{D}$ Boll systems, edge/affine laws, and obstructions]\label{thm:o2f-mixed}
+Let $\K$ be a field.
+\begin{enumerate}[label=\textup{(\roman*)},itemsep=1pt]
+\item \textbf{Mixed affine and edge-quadric systems:} over any
+infinite field, for nonzero parameters, the four-face \textup{AABB} system
+placing $A(1,p_1,q_1,r_1,0)$ and $A(1,p_2,q_2,r_2,0)$ on faces $1,2$ alongside
+$E(1,b_3,0)$ and $E(1,b_4,0)$ on faces $3,4$ satisfies $\GA$ iff $p_2=p_1$,
+$q_2=q_1$, and $b_3=b_4=r_1$; at $q_1=r_1=-1$
+(with $p_2=p_1$, $q_2=-1$, and $r_2\in\K^\times$ free), faces $3,4$ also admit
+the exceptional edge quadric $E(1,-1,d)$ for arbitrary $d\in\K$.
+\item \textbf{Four-face edge and affine laws:} over any infinite field,
+four-face $E(1,b_\ell,0)$ ($b_\ell\ne0$) agrees iff $b_2=b_1$ and $b_4=b_3$
+(with independent shifts $c_1,c_3$ at $b=-1$), while $A(1,w_i,w_j,w_k,0)$
+agrees for arbitrary nonzero directional weights $w_1,\dots,w_4$.
+\item \textbf{Mixed-family obstructions ($\mathrm{char}\,\K=0$):} none of the
+five four-face mixtures $\mathrm{sBKP}+M_{1,1}$ (\textup{AAAB} or \textup{AABB}),
+$M_{1,1}+E(1,1,0)$ (\textup{AABB}), $\mathrm{sBKP}+A(1,1,1,1,0)$
+(\textup{AABB}), or $\mathrm{sBKP}+B_{1237}(1)$ (\textup{AABB}) satisfies
+$\GA$.
+\end{enumerate}
+\end{theorem}
+
+Finally, quartic binomials admit both exact eight-face multiplicative cocycles
+and mixed-support four-face systems:
+
+\begin{theorem}[Eight-face and mixed-support quartic binomial systems]\label{thm:o2f-binom}
+Let $\K$ be an infinite field.
+\begin{enumerate}[label=\textup{(\roman*)},itemsep=1pt]
+\item For each of the seven agreeing $4$-sets $A$ of
+Section~\ref{sec:setting} and nonzero $\kappa_L,\kappa_U:\{1,2,3,4\}\to\K^\times$,
+the eight-face same-support system placing $B_A(\kappa_L(\ell))$ on lower
+face $\ell$ and $B_A(\kappa_U(m))$ on upper face $m$ satisfies $\GA$ iff an
+explicit three-equation multiplicative cocycle holds, cutting out a
+$5$-dimensional torus.
+\item For nonzero $\kappa:\{1,2,3,4\}\to\K^\times$, representative
+mixed-support four-face laws (among $268$ consistent support tuples out of
+$7^4=2401$, as observed by exact symbolic enumeration) hold unconditionally:
+$(B_{0167},B_{0167},B_{1237},B_{1237})$ agrees iff $\kappa_4^2=1$;
+$(B_{0167},B_{0167},B_{2467},B_{2467})$ agrees iff $\kappa_1^2=1$ and
+$\kappa_3^2=\kappa_4^2$; and $(B_{0167},B_{0167},B_{2467},B_{0257})$ agrees
+iff $\kappa_1^2=1$ and $\kappa_2^2=\kappa_4^2$.
+\end{enumerate}
+\end{theorem}
+
+% =====================================================================
+\section{Open problems: three-dimensional Boll classification}\label{sec:programme}
+
+Sections~\ref{sec:o2p-setup}--\ref{sec:o2f} establish the parametric rigidity
+of Schwarzian BKP on its natural invariant subspaces, the exact four-face and
+eight-face Miwa cocycle tori, the smooth-at-diagonal deformation laws across
+$\mathcal N_{\mathrm i}$, and the first genuinely mixed-family $3\mathrm{D}$
+Boll systems. Achieving an exhaustive three-dimensional analogue of Boll's
+classification of asymmetric quad systems~\cite{Boll2011,Boll2012} requires
+resolving four concrete open fronts:
+
+\begin{enumerate}[label=\textup{(\arabic*)},itemsep=2pt]
+\item \emph{Exhaustive mixed-family classification across autonomous faces:}
+complete the classification of all four-face and eight-face mixtures drawn from
+$\mathcal N_{\mathrm i}\cup\mathcal N_{\mathrm g}$ (including arbitrary M\"obius
+conjugates, non-autonomous combinations of affine, edge-quadric, binomial, and
+guarded faces, and all $268$ consistent quartic binomial support tuples).
+\item \emph{Systems with non-autonomously consistent faces:}
+in two dimensions, Boll's asymmetric $H^4$ and $H^6$ systems assemble quad
+equations that are not individually $3\mathrm{D}$-consistent on an autonomous
+cube~\cite{Boll2011,Boll2012}. Theorem~\ref{thm:o2p-deg2}(i) already exhibits a
+three-dimensional instance---single-four-cube degree-$\le2$ $(-,-,-)$ pairing
+branches that fail autonomous consistency---and Theorem~\ref{thm:o2f-miwa-sbkp}(ii)
+uses two-twist faces $\mathrm{sBKP}^{g_L,g_R}$ with $g_L\ne g_R^{-1}$. A full
+eight-face classification must capture arbitrary non-autonomous face tuples
+whose individual faces lie outside $\mathcal N$.
+\item \emph{Global parametric rigidity and singular-at-diagonal families:}
+upgrade the infinitesimal tangent-rank rigidity of $\mathrm{sBKP}$ in the full
+ambient space $(\mathbb A^{256})^4$ (Section~\ref{sec:o2p-rigidity}) to a
+global algebraic rigidity theorem without $\mathrm{SL}_2$ or support
+assumptions, and determine whether any nonlinear singular-at-diagonal
+parametric families exist outside the bilinear Miwa cocycle
+(Theorem~\ref{thm:o2p-miwa}) and its M\"obius gauges.
+\item \emph{Non-autonomous equivalence and integrability structures:}
+classify the canonical eight-face normal forms modulo independent vertex
+M\"obius transformations on $\{0,1\}^4$, determine which mixed-family and
+non-autonomous systems extend consistently to $\mathbb Z^4$, and identify their
+discrete Lax representations and B\"acklund transformations.
+\end{enumerate}
+
+% =====================================================================
+{\footnotesize
+\begin{thebibliography}{99}\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}
+
+\bibitem{ABS2003}
+V.~E.~Adler, A.~I.~Bobenko and Yu.~B.~Suris,
+Classification of integrable equations on quad-graphs. The consistency approach,
+\emph{Communications in Mathematical Physics} \textbf{233} (2003), 513--543.
+\href{https://arxiv.org/abs/nlin/0202024}{arXiv:nlin/0202024}.
+
+\bibitem{ABS2009}
+V.~E.~Adler, A.~I.~Bobenko and Yu.~B.~Suris,
+Discrete nonlinear hyperbolic equations. Classification of integrable cases,
+\emph{Functional Analysis and Its Applications} \textbf{43} (2009), 3--17.
+\href{https://arxiv.org/abs/0705.1663}{arXiv:0705.1663}.
+
+\bibitem{Boll2011}
+R.~Boll,
+Classification of 3D consistent quad-equations,
+\emph{Journal of Nonlinear Mathematical Physics} \textbf{18} (2011), 337--365.
+\href{https://arxiv.org/abs/1009.4007}{arXiv:1009.4007}.
+
+\bibitem{Boll2012}
+R.~Boll,
+On multidimensional consistent systems of asymmetric quad-equations,
+\href{https://arxiv.org/abs/1201.1203}{arXiv:1201.1203} (2012).
+
+\bibitem{DJM1983}
+E.~Date, M.~Jimbo and T.~Miwa,
+Method for generating discrete soliton equations. V,
+\emph{Journal of the Physical Society of Japan} \textbf{52} (1983), 766--771.
+
+\bibitem{Josefsson2026}
+K.~Josefsson,
+Multiaffine cube equations consistent around the four-cube: complete symmetry-free classification and solution theory,
+companion preprint (2026).
+
+\bibitem{KS2002}
+B.~G.~Konopelchenko and W.~K.~Schief,
+Reciprocal figures, graphical statics and inversive geometry of the Schwarzian BKP hierarchy,
+\emph{Studies in Applied Mathematics} \textbf{109} (2002), 89--124.
+\href{https://arxiv.org/abs/nlin/0107001}{arXiv:nlin/0107001}.
+
+\bibitem{LNSZ2021}
+S.~Li, F.~W.~Nijhoff, Y.-y.~Sun and D.-j.~Zhang,
+Symmetric discrete AKP and BKP equations,
+\emph{Journal of Physics A: Mathematical and Theoretical} \textbf{54} (2021), 075201.
+\href{https://arxiv.org/abs/2009.04054}{arXiv:2009.04054}.
+
+\bibitem{Miwa1982}
+T.~Miwa,
+On Hirota's difference equations,
+\emph{Proceedings of the Japan Academy, Series A} \textbf{58}(1) (1982), 9--12.
+
+\bibitem{ShiFeng2026}
+C.~Shi and B.-F.~Feng,
+Elliptic analogues of KP and BKP hierarchies and their tau functions,
+\href{https://arxiv.org/abs/2611.26354}{arXiv:2611.26354} (2026).
+
+\bibitem{TW2008}
+S.~P.~Tsarev and T.~Wolf,
+Classification of 3-dimensional integrable scalar discrete equations,
+\emph{Letters in Mathematical Physics} \textbf{84} (2008), 31--39.
+\href{https://arxiv.org/abs/0706.2464}{arXiv:0706.2464}.
+
+\end{thebibliography}
+}
+\end{document}

@@ -1,0 +1,21 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Boll3DChallenge.thm_diag_specialization_bridge",
+    "Boll3DChallenge.thm_miwa8_cocycle",
+    "Boll3DChallenge.thm_djm_miwa",
+    "Boll3DChallenge.thm_smooth_diag_miwa",
+    "Boll3DChallenge.thm_deg2_reflNeg_dichotomy",
+    "Boll3DChallenge.thm_sbkp_support_poly_rigid",
+    "Boll3DChallenge.thm_signed_graph_rainbow_tree",
+    "Boll3DChallenge.thm_mixed_aff_edge",
+    "Boll3DChallenge.thm_mixed_sbkp_miwa_obstruction"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

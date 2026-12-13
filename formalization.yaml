@@ -1,0 +1,133 @@
+version: "v0.4"
+
+project:
+  name: "Parametric rigidity and non-autonomous eight-face three-dimensional cube systems"
+  description: >-
+    Pure-Mathlib Lean 4 formalization of parametric four-dimensional consistency,
+    Schwarzian BKP rigidity, bilinear Miwa 2-cocycle laws, and non-autonomous eight-face
+    three-dimensional cube systems (3D Boll systems) over arbitrary infinite and
+    characteristic-zero fields. Verified across 274 Lean 4.36 module files using only
+    standard foundational axioms.
+  license: "Apache-2.0"
+  authors:
+    - "Kristoffer Josefsson"
+  responsible_maintainers:
+    - "Kristoffer Josefsson"
+
+classification:
+  arxiv: []
+  msc2020:
+    - "37K10"
+    - "37K60"
+    - "39A14"
+    - "14M12"
+    - "05C22"
+
+sources:
+  - title: "Parametric rigidity and non-autonomous eight-face three-dimensional cube systems"
+    authors:
+      - "Kristoffer Josefsson"
+    contributors:
+      - name: "Kristoffer Josefsson"
+        role: "author"
+    id: "boll3d-cube-systems-2026"
+    type: "original-proof"
+    location: "paper/boll3d-cube-systems.tex"
+    relationship: "formalizes"
+    note: "Companion manuscript included under paper/."
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+
+related_formalizations: []
+
+status:
+  scope: "complete-core"
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "gpt-6.1-sol"
+        - "claude-opus-5-5"
+      framework: "aimax / Lean 4.36"
+      tool_setup: "Lean 4 v4.36.0 with Mathlib v4.36.0, etale slot governance, lake comparator"
+      cost:
+        wall_time: "Iterative research and formalization sessions"
+        spend_usd: "subscription quota"
+        hardware: "Linux x86_64 workstation (40 cores, 250 GB RAM)"
+      prompting_notes: "Modular decomposition into O2Param/* and O2Face/* Lean 4.36 module files with algebraic specializations, cocycle factorizations, signed-graph affine-independence proofs, and independent multi-kernel verification."
+  spend_usd: "subscription quota"
+  notes: "Zero custom axioms, zero sorry, zero native_decide."
+
+fidelity:
+  divergences: >-
+    All parametric and eight-face theorems in paper/boll3d-cube-systems.pdf are proved
+    unconditionally in Boll3DCubeSystems (O2Param/* and O2Face/*). The four one-line
+    corollaries composing the diagonal specialization bridge with the autonomous O2
+    classification theorem live in the companion repository kejace/c4-classification
+    to keep this submission lightweight and independent of the autonomous O2 certificate
+    bank. Supplemental exact rational tangent-rank probes explicitly labelled as
+    computational observations in the paper are not formal theorem claims.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Kristoffer Josefsson"
+  notes: "Audited via check-lean-sources.py, validate-formalization.rb, and lake comparator (Lean 4.36 + con-ron + nanoda)."
+
+alignment:
+  namespace: "Boll3DChallenge"
+  statements:
+    - source: "Theorem 2.1 (Diagonal specialization bridge)"
+      lean: "Boll3DChallenge.thm_diag_specialization_bridge"
+      module: "Challenge"
+      status: "proved"
+      note: "Backed by O2Param.paramPoly_diag_specialization_genericAgree_of_regular."
+    - source: "Theorem 4.1 (Eight-face Miwa cocycle-gauge torus)"
+      lean: "Boll3DChallenge.thm_miwa8_cocycle"
+      module: "Challenge"
+      status: "proved"
+      note: "Backed by O2Face.miwa8FaceSystem_nonzero_iff_cocycle."
+    - source: "Theorem 2.3 (Date-Jimbo-Miwa discrete BKP)"
+      lean: "Boll3DChallenge.thm_djm_miwa"
+      module: "Challenge"
+      status: "proved"
+      note: "Backed by O2Param.djmMiwa_paramGenericAgreeOn."
+    - source: "Theorem 2.3 (Smooth-at-diagonal non-gauge Miwa rule)"
+      lean: "Boll3DChallenge.thm_smooth_diag_miwa"
+      module: "Challenge"
+      status: "proved"
+      note: "Backed by O2Param.smoothDiagMiwa_paramGenericAgree."
+    - source: "Theorem 2.4 (Degree <= 2 (-,-,-) parametric rigidity)"
+      lean: "Boll3DChallenge.thm_deg2_reflNeg_dichotomy"
+      module: "Challenge"
+      status: "proved"
+      note: "Backed by O2Param.deg2ReflNegRule_paramGenericAgree_iff."
+    - source: "Theorem 3.2 (Unconditional sBKP-support polynomial rigidity)"
+      lean: "Boll3DChallenge.thm_sbkp_support_poly_rigid"
+      module: "Challenge"
+      status: "proved"
+      note: "Backed by O2Param.sbkpSupport_polyParam_rigid."
+    - source: "Theorem 4.2 (Signed-graph rainbow-tree theorem)"
+      lean: "Boll3DChallenge.thm_signed_graph_rainbow_tree"
+      module: "Challenge"
+      status: "proved"
+      note: "Backed by O2Face.SignedGraphW8.connected_card_bound_and_eq_iff."
+    - source: "Theorem 4.3 (Mixed-family Affine + EdgeQuad 3D Boll law)"
+      lean: "Boll3DChallenge.thm_mixed_aff_edge"
+      module: "Challenge"
+      status: "proved"
+      note: "Backed by O2Face.mixedAffEdge_genericAgreeS_iff."
+    - source: "Theorem 4.3 (Mixed-family sBKP + Miwa obstruction)"
+      lean: "Boll3DChallenge.thm_mixed_sbkp_miwa_obstruction"
+      module: "Challenge"
+      status: "proved"
+      note: "Backed by O2Face.not_genericAgreeS_mixed_sbkp_miwa_AABB."
+
+acknowledgements: "Built with Lean 4 (v4.36.0), Mathlib, and Palomar Registry tooling."

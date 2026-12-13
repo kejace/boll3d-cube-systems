@@ -1,0 +1,18 @@
+module
+
+public import IntegrableSystems.Classification.O2Param.ParamDefs
+public import IntegrableSystems.Classification.O2Param.ParamDiagBridge
+public import IntegrableSystems.Classification.O2Param.ParamDiagDeformations
+public import IntegrableSystems.Classification.O2Param.ParamMiwa
+public import IntegrableSystems.Classification.O2Param.ParamDeg2
+public import IntegrableSystems.Classification.O2Param.ParamSL2Space
+public import IntegrableSystems.Classification.O2Param.ParamSBKPRigidity
+public import IntegrableSystems.Classification.O2Face.FaceDefs
+public import IntegrableSystems.Classification.O2Face.FaceMiwa8
+public import IntegrableSystems.Classification.O2Face.FaceSBKP8
+public import IntegrableSystems.Classification.O2Face.FaceMixedAffEdge
+public import IntegrableSystems.Classification.O2Face.FaceBinomial
+public import IntegrableSystems.Classification.O2Face.SignedGraphW8
+public import IntegrableSystems.Classification.O2Face.VertexScale16
+public import IntegrableSystems.Classification.O2Face.SlopeIdentity
+public import IntegrableSystems.Classification.O2Face.SBKPGlobalRigidity

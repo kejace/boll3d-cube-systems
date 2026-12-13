@@ -1,0 +1,22 @@
+name = "boll3d-cube-systems"
+version = "0.1.0"
+defaultTargets = ["Boll3DCubeSystems", "Challenge", "Solution"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "Boll3DCubeSystems"
+
+[[lean_lib]]
+name = "IntegrableSystems"
+
+[[lean_lib]]
+name = "Challenge"
+roots = ["Challenge"]
+
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]
