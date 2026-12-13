@@ -15,7 +15,10 @@ project:
     - "Kristoffer Josefsson"
 
 classification:
-  arxiv: []
+  arxiv:
+    - "nlin.SI"
+    - "math.AG"
+    - "math.CO"
   msc2020:
     - "37K10"
     - "37K60"
@@ -32,11 +35,55 @@ sources:
         role: "author"
     id: "boll3d-cube-systems-2026"
     type: "original-proof"
-    location: "paper/boll3d-cube-systems.tex"
+    location: "paper/boll3d-cube-systems.tex (Theorems 2.1, 2.3, 2.4, 3.2, 4.1-4.3)"
     relationship: "formalizes"
     note: "Companion manuscript included under paper/."
     license: "Apache-2.0"
     author_endorsement: "participated"
+  - title: "Classification of 3D consistent quad-equations"
+    authors:
+      - "R. Boll"
+    id: "arXiv:1009.4007"
+    type: "article"
+    relationship: "background"
+    note: "2D non-autonomous six-face cube systems (Boll classification) whose 3D eight-face analogue is developed here."
+    author_endorsement: "not-contacted"
+  - title: "On Hirota's difference equations"
+    authors:
+      - "T. Miwa"
+    id: "Proc. Japan Acad. Ser. A 58 (1982), 9-12"
+    type: "article"
+    relationship: "background"
+    note: "Introduces the bilinear discrete BKP (Miwa) equation."
+    author_endorsement: "not-contacted"
+  - title: "Method for generating discrete soliton equations. V"
+    authors:
+      - "E. Date"
+      - "M. Jimbo"
+      - "T. Miwa"
+    id: "J. Phys. Soc. Japan 52 (1983), 766-771"
+    type: "article"
+    relationship: "background"
+    note: "Parametric Date-Jimbo-Miwa discrete BKP equation verified independently in thm_djm_miwa."
+    author_endorsement: "not-contacted"
+  - title: "Reciprocal figures, graphical statics and inversive geometry of the Schwarzian BKP hierarchy"
+    authors:
+      - "B. G. Konopelchenko"
+      - "W. K. Schief"
+    id: "arXiv:nlin/0107001"
+    type: "article"
+    relationship: "background"
+    note: "Schwarzian BKP cube equation whose polynomial parametric rigidity is proved in thm_sbkp_support_poly_rigid."
+    author_endorsement: "not-contacted"
+  - title: "Classification of 3-dimensional integrable scalar discrete equations"
+    authors:
+      - "S. P. Tsarev"
+      - "T. Wolf"
+    id: "arXiv:0706.2464"
+    type: "article"
+    relationship: "background"
+    note: "Background on 3D cube-type multidimensional consistency."
+    author_endorsement: "not-contacted"
 
 related_formalizations: []
 
@@ -48,6 +95,61 @@ status:
     - "propext"
     - "Classical.choice"
     - "Quot.sound"
+  main_results:
+    - declaration: "Boll3DChallenge.thm_diag_specialization_bridge"
+      file: "Challenge.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Boll3DChallenge.thm_miwa8_cocycle"
+      file: "Challenge.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Boll3DChallenge.thm_djm_miwa"
+      file: "Challenge.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Boll3DChallenge.thm_smooth_diag_miwa"
+      file: "Challenge.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Boll3DChallenge.thm_deg2_reflNeg_dichotomy"
+      file: "Challenge.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Boll3DChallenge.thm_sbkp_support_poly_rigid"
+      file: "Challenge.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Boll3DChallenge.thm_signed_graph_rainbow_tree"
+      file: "Challenge.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Boll3DChallenge.thm_mixed_aff_edge"
+      file: "Challenge.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Boll3DChallenge.thm_mixed_sbkp_miwa_obstruction"
+      file: "Challenge.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
 
 automation:
   methods:
