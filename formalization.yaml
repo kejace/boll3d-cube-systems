@@ -36,7 +36,7 @@ sources:
     id: "boll3d-cube-systems-2026"
     type: "original-proof"
     location: "paper/boll3d-cube-systems.tex (Theorems 2.1, 2.3, 2.4, 3.2, 4.1-4.3)"
-    relationship: "formalizes"
+    relationship: "other"
     note: "Companion manuscript included under paper/."
     license: "Apache-2.0"
     author_endorsement: "participated"
