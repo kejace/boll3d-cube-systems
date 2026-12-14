@@ -113,7 +113,10 @@ def Initial.AgreeS {K : Type*} [Field K] (S : FaceSystem K) (v : Initial K) : Pr
   v.topS S 0 = v.topS S 1 ∧ v.topS S 0 = v.topS S 2 ∧ v.topS S 0 = v.topS S 3
 
 /-- **Eight-face generic agreement** (`GA(S)`): agreement and eight-slope regularity on a
-nonempty Zariski-open subset `{g ≠ 0} ⊆ K¹¹`. -/
+nonempty Zariski-open subset `{g ≠ 0} ⊆ K¹¹`. Note: this polynomial-witness definition is
+meaningful over infinite fields `K` (over a finite field `𝔽_q`, a nonzero polynomial such as
+`X₀^q - X₀` vanishes everywhere, making `GenericAgreeS` vacuous); accordingly, all headline
+theorems below assume `[Infinite K]` or `[CharZero K]`. -/
 def GenericAgreeS {K : Type*} [Field K] (S : FaceSystem K) : Prop :=
   ∃ g : MvPolynomial (Fin 11) K, g ≠ 0 ∧ ∀ z : Fin 11 → K, eval z g ≠ 0 →
     (initialOfCoords z).EightSlopeRegularS S ∧ (initialOfCoords z).AgreeS S
@@ -418,22 +421,25 @@ theorem thm_miwa8_cocycle {K : Type*} [Field K] [Infinite K] {aL bL cL aU bU cU 
     GenericAgreeS (miwa8FaceSystem aL bL cL aU bU cU) ↔ Miwa8Cocycle aL bL cL aU bU cU := by
   sorry
 
-/-- **Theorem 3 (Date–Jimbo–Miwa Discrete BKP)**: over any field `K`, `djmMiwa` is 4D-consistent
-for every parameter 4-tuple satisfying `α_i + α_j ≠ 0` (`i < j`). -/
-theorem thm_djm_miwa {K : Type*} [Field K] :
+/-- **Theorem 3 (Date–Jimbo–Miwa Discrete BKP, Theorem 3.1(iii))**: over any infinite field `K`,
+`djmMiwa` is 4D-consistent for every parameter 4-tuple satisfying `α_i + α_j ≠ 0` (`i < j`). -/
+theorem thm_djm_miwa {K : Type*} [Field K] [Infinite K] :
     ParamGenericAgreeOn (fun α : Fin 4 → K ↦ ∀ i j : Fin 4, i < j → α i + α j ≠ 0)
       (djmMiwa (K := K)) := by
   sorry
 
-/-- **Theorem 4 (Smooth-at-Diagonal Non-Gauge Miwa Rule)**: over any field `K`, `smoothDiagMiwa`
-is unrestrictedly 4D-consistent on all of `K⁴`. -/
-theorem thm_smooth_diag_miwa {K : Type*} [Field K] :
+/-- **Theorem 4 (Smooth-at-Diagonal Non-Gauge Miwa Rule, Theorem 3.1(iii))**: over any infinite
+field `K`, `smoothDiagMiwa` is unrestrictedly 4D-consistent on all of `K⁴`. -/
+theorem thm_smooth_diag_miwa {K : Type*} [Field K] [Infinite K] :
     ParamGenericAgree (smoothDiagMiwa (K := K)) := by
   sorry
 
-/-- **Theorem 5 (Degree-≤ 2 `(-1, -1, -1)` Parametric Rigidity)**: over any infinite field `K`
+/-- **Theorem 5 (Global-Consistency Variant of Theorem 3.2(ii))**: over any infinite field `K`
 with `2 ≠ 0`, a parametric rule in the 4-dimensional degree-≤ 2 `(-1, -1, -1)` space with
-nowhere-vanishing linear coefficient `c₀` is globally 4D-consistent iff `c₁ = c₂ = c₃ = 0`. -/
+nowhere-vanishing linear coefficient `c₀` is globally 4D-consistent on all of `A⁴` iff
+`c₁ = c₂ = c₃ = 0`. (The library's `ParamDeg2.lean` also proves the injective-tuple five-point
+collapse `deg2ReflNegRule_paramGenericAgreeOn_distinct` and pure-quadratic cases of
+Theorem 3.2(ii) outside `comparator.json`.) -/
 theorem thm_deg2_reflNeg_dichotomy {A K : Type*} [Field K] [Infinite K] (h2 : (2 : K) ≠ 0)
     {c0 c1 c2 c3 : A → A → A → K} (hc0 : ∀ a b c : A, c0 a b c ≠ 0) :
     ParamGenericAgree (deg2ReflNegRule c0 c1 c2 c3) ↔
@@ -452,9 +458,11 @@ theorem thm_sbkp_support_poly_rigid {K : Type*} [Field K] [CharZero K]
     v = -u ∧ w = u := by
   sorry
 
-/-- **Theorem 7 (Signed-Graph Rainbow-Tree Theorem)**: for a nonempty subset `S ⊆ (Fin n → ZMod 2)`
-connected by edges in a direction set `D ⊆ Fin n` where every direction in `D` is realized,
-`|D| + 1 ≤ |S|`, with equality if and only if `S` is affinely independent over `ZMod 2`. -/
+/-- **Theorem 7 (`𝔽₂` Affine-Span / Rainbow-Tree Supporting Lemma for Theorem 5.4(i))**:
+for a nonempty subset `S ⊆ (Fin n → ZMod 2)` connected by edges in a direction set `D ⊆ Fin n`
+where every direction in `D` is realized, `|D| + 1 ≤ |S|`, with equality if and only if `S` is
+affinely independent over `ZMod 2`. (The full characteristic-≠ 2 signed-edge vector rank theorem
+of Theorem 5.4(i) is proved in `SignedGraphW8.lean` outside `comparator.json`.) -/
 theorem thm_signed_graph_rainbow_tree {n : ℕ} (S : Finset (Fin n → ZMod 2))
     (D : Finset (Fin n)) (hS : S.Nonempty)
     (hconnected : ∀ u ∈ S, ∀ v ∈ S, Relation.ReflTransGen
@@ -466,9 +474,12 @@ theorem thm_signed_graph_rainbow_tree {n : ℕ} (S : Finset (Fin n → ZMod 2))
       (S.card = D.card + 1 ↔ AffineIndependent (ZMod 2) (fun s : S => s.val)) := by
   sorry
 
-/-- **Theorem 8 (Mixed-Family `(Affine + EdgeQuad)` 3D Boll Law)**: over any infinite field `K`,
-the mixed-family 4-face system placing two homogeneous affine rank-one rules and two homogeneous
-edge quadrics on the facets of `{0, 1}⁴` is 4D-consistent iff `p₁ = p₀ ∧ q₁ = q₀ ∧ b₂ = r₀ ∧ b₃ = r₀`. -/
+/-- **Theorem 8 (Homogeneous One-Orientation Opposite-Equal Special Case of Theorem 5.6(i))**:
+over any infinite field `K`, the opposite-equal 4-face system placing two homogeneous affine
+rank-one rules (`c = 0`) and two homogeneous edge quadrics (`d = 0`) in fixed orientation on the
+facets of `{0, 1}⁴` is 4D-consistent iff `p₁ = p₀ ∧ q₁ = q₀ ∧ b₂ = r₀ ∧ b₃ = r₀`. (The general
+two-orientation coupling law and 12 mixed + 4 pure-edge word classification of Theorem 5.6(i)
+are proved in `O2Face/` outside `comparator.json`.) -/
 theorem thm_mixed_aff_edge {K : Type*} [Field K] [Infinite K] {p₀ q₀ r₀ p₁ q₁ r₁ b₂ b₃ : K}
     (hp₀ : p₀ ≠ 0) (hq₀ : q₀ ≠ 0) (hr₀ : r₀ ≠ 0)
     (hp₁ : p₁ ≠ 0) (hq₁ : q₁ ≠ 0) (hr₁ : r₁ ≠ 0) (hb₂ : b₂ ≠ 0) (hb₃ : b₃ ≠ 0) :

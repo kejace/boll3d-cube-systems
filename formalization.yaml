@@ -15,10 +15,12 @@ project:
     opposite-equal words over every field of characteristic zero, proved purely
     algebraically via antipodal duality, rational divisor charts with coincidence slices,
     abstract-support binomial transmission, Miwa and edge-group purity, and affine
-    rank-five/mixed-label bridges), and the guarded-sector vertex-cap theorem showing
-    failure of class purity in the reducible sector. Verified across 291 Lean 4.36
-    library module files (294 .lean files total) using only standard foundational axioms
-    across Lean 4.36, con-ron, and nanoda.
+    rank-five/mixed-label bridges), and the guarded-sector vertex-cap mechanism showing
+    failure of class purity in the reducible sector. Contains 33 new Lean 4.36 modules
+    under IntegrableSystems/Classification/O2Param/ (7) and O2Face/ (26) built atop 258
+    shared foundation modules from the companion autonomous four-cube formalization
+    (kejace/c4-classification), using only standard foundational axioms across Lean 4.36,
+    con-ron, and nanoda.
   license: "Apache-2.0"
   authors:
     - "Kristoffer Josefsson"
@@ -45,11 +47,20 @@ sources:
       - name: "Kristoffer Josefsson"
         role: "author"
     id: "boll3d-cube-systems-2026"
-    type: "original-proof"
-    location: "paper/boll3d-cube-systems.tex (Theorems 2.2, 3.1, 3.2, 4.2, 5.2, 5.4, 5.6, 6.2, 6.3; Proposition 6.1; Remark 6.4)"
-    relationship: "other"
-    note: "Companion manuscript included under paper/."
+    type: "preprint"
+    location: "paper/boll3d-cube-systems.tex (Sections 2-6)"
+    relationship: "formalizes"
+    note: "Companion 20-page manuscript included under paper/."
     license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "Classification of autonomous four-cube consistent multiaffine equations"
+    authors:
+      - "Kristoffer Josefsson"
+    id: "https://github.com/kejace/c4-classification"
+    type: "preprint"
+    location: "Companion autonomous classification preprint (cited as [Josefsson2026])"
+    relationship: "background"
+    note: "Supplies the generic-agreement polynomial criterion eq. (ga-poly), the seven-family irreducible normal-form list N_i underlying the untwisted census alphabet, and the autonomous classification clause of Theorem 2.2."
     author_endorsement: "participated"
   - title: "Classification of 3D consistent quad-equations"
     authors:
@@ -96,7 +107,19 @@ sources:
     note: "Background on 3D cube-type multidimensional consistency."
     author_endorsement: "not-contacted"
 
-related_formalizations: []
+related_formalizations:
+  - id: "https://github.com/kejace/c4-classification@ececa6b6019a7120d2030eb011e8094b1970c0a0"
+    relationship: "other"
+    note: >-
+      Extends and reuses 258 shared foundation modules (IntegrableSystems/BHCC/*,
+      IntegrableSystems/Classification/CubeType*, CubeTypeN3Systems.lean, where
+      GenericAgreeS and the autonomous normal forms are defined) from the companion
+      autonomous four-cube formalization kejace/c4-classification (pinned at commit
+      ececa6b6019a7120d2030eb011e8094b1970c0a0). The 33 modules new to this submission
+      are the 7 files in IntegrableSystems/Classification/O2Param/ and the 26 files in
+      IntegrableSystems/Classification/O2Face/ (plus Boll3DCubeSystems.lean,
+      Challenge.lean, and Solution.lean). The autonomous classification clause of
+      Theorem 2.2 is verified in kejace/c4-classification rather than in this repo.
 
 status:
   scope: "complete-core"
@@ -195,31 +218,52 @@ automation:
       prompting_notes: "Modular decomposition into O2Param/* and O2Face/* Lean 4.36 module files with algebraic specializations, cocycle factorizations, signed-graph affine-independence proofs, and independent multi-kernel verification."
   spend_usd: "subscription quota"
   notes: >-
-    Zero custom axioms, zero sorry, zero native_decide. Includes the 11 newly proved and
-    3-kernel-verified O2Face/ modules closing Open Problem (1) (8,775 LOC, commit 76c4071):
-    UntwistedPrimitives, AntipodalDuality, UntwistedSBKPPurity, UntwistedSBKPPurityFinish,
-    UntwistedBinomialPurity, UntwistedBinomialPurityFinish, UntwistedBinomialSetsEq,
-    UntwistedBinomialCard, UntwistedMiwaEdgePurity, UntwistedLabelBridges, and
-    UntwistedCensusExact, all verified under Lean 4.36, con-ron (28,982 declarations
-    accepted with --verified), and nanoda_bin (30,375 declarations, 0 typechecker errors).
+    Zero custom axioms, zero sorry, zero native_decide. Of the 291 library modules, 33
+    are new to this submission (7 in O2Param/ and 26 in O2Face/, including the 11
+    modules proving the unconditional exact untwisted census of Theorem 6.3 and the
+    vertex-cap theorem of Remark 6.4: UntwistedPrimitives, AntipodalDuality,
+    UntwistedSBKPPurity, UntwistedSBKPPurityFinish, UntwistedBinomialPurity,
+    UntwistedBinomialPurityFinish, UntwistedBinomialSetsEq, UntwistedBinomialCard,
+    UntwistedMiwaEdgePurity, UntwistedLabelBridges, and UntwistedCensusExact); the
+    remaining 258 shared modules are reused from kejace/c4-classification. All 12
+    Comparator declarations are verified under Lean 4.36, con-ron (--verified), and
+    nanoda_bin.
 
 fidelity:
   divergences: >-
     All parametric and eight-face theorems in Sections 2-6 of paper/boll3d-cube-systems.pdf
-    are proved unconditionally in IntegrableSystems/Classification/O2Param/* and
-    IntegrableSystems/Classification/O2Face/*, and Challenge.lean exposes 12 compact
-    Mathlib-only Palomar entrypoint theorems covering every headline result including
-    the unconditional arbitrary-parameter exact untwisted census (= 165 eight-face words
-    and = 39 opposite-equal words over every characteristic-zero field, Theorem 6.3) and
-    the guarded-sector vertex-cap theorem (Remark 6.4). Non-autonomous twisted orbits
-    beyond the untwisted alphabet, guarded reducible classification beyond Remark 6.4,
-    non-autonomous faces outside N, and global non-SL2 parametric rigidity are explicitly
-    stated as open problems in Section 7 of the manuscript. The four one-line corollaries
-    composing the diagonal specialization bridge with the autonomous O2 classification
-    theorem live in the companion repository kejace/c4-classification to keep this
-    submission lightweight and independent of the autonomous O2 certificate bank.
-    Supplemental exact rational tangent-rank probes explicitly labelled as computational
-    observations in the paper are not formal theorem claims.
+    are proved in the 33 new modules IntegrableSystems/Classification/O2Param/* (7 files)
+    and IntegrableSystems/Classification/O2Face/* (26 files), with the sole exception of
+    the final autonomous-classification clause of Theorem 2.2 (which composes the diagonal
+    specialization bridge with the autonomous classification theorem in the companion
+    repository kejace/c4-classification @ ececa6b6019a7120d2030eb011e8094b1970c0a0 so that
+    this submission stays lightweight and independent of the autonomous certificate bank).
+    Challenge.lean exposes 12 compact Mathlib-only Palomar entrypoint theorems; several
+    of these are specifically scoped variants or supporting lemmas relative to the full
+    manuscript theorems proved in the surrounding library:
+    (1) thm_deg2_reflNeg_dichotomy states the global-consistency (A^4) variant with c0
+    nowhere zero; the library's ParamDeg2.lean also proves the injective-tuple five-point
+    collapse (deg2ReflNegRule_paramGenericAgreeOn_distinct) and pure-quadratic cases of
+    Theorem 3.2(ii) outside comparator.json.
+    (2) thm_signed_graph_rainbow_tree states the F2 affine-span / rainbow-tree supporting
+    lemma; the full characteristic != 2 signed-edge rank theorem of Theorem 5.4(i)
+    (signedGraph_hypercube_rank_eq_iff) is proved in SignedGraphW8.lean outside
+    comparator.json.
+    (3) thm_mixed_aff_edge states a single homogeneous (c = 0, d = 0), one-orientation,
+    opposite-equal special case of Theorem 5.6(i); the general two-orientation coupling law
+    and 12 mixed + 4 pure-edge word classification live in O2Face/ outside comparator.json.
+    (4) thm_vertex_caps_genericAgreeS proves generic agreement given a supplied eight-slope
+    regular datum for multiaffine vertex-capped upper faces, without formalizing admission
+    of all 7^4 lower label words in Challenge.lean.
+    (5) GenericAgreeS is defined via existence of a nonzero witness polynomial g in
+    MvPolynomial (Fin 11) K, which is meaningful over infinite fields (and vacuous over
+    finite fields); accordingly, all headline consistency theorems (including thm_djm_miwa
+    and thm_smooth_diag_miwa) assume [Infinite K] or [CharZero K].
+    Non-autonomous twisted orbits beyond the untwisted alphabet, guarded reducible
+    classification beyond Remark 6.4, non-autonomous faces outside N, and global non-SL2
+    parametric rigidity are explicitly stated as open problems in Section 7 of the
+    manuscript. Supplemental exact rational tangent-rank probes explicitly labelled as
+    computational observations in the paper are not formal theorem claims.
 
 review:
   status: "self-assessed"
@@ -234,7 +278,7 @@ review:
 alignment:
   namespace: "Boll3DChallenge"
   statements:
-    - source: "Theorem 2.2 (Diagonal specialization bridge)"
+    - source: "Theorem 2.2, first clause (Diagonal specialization bridge; autonomous classification clause lives in kejace/c4-classification)"
       lean: "Boll3DChallenge.thm_diag_specialization_bridge"
       module: "Challenge"
       status: "proved"
@@ -244,36 +288,36 @@ alignment:
       module: "Challenge"
       status: "proved"
       note: "Backed by O2Face.miwa8FaceSystem_nonzero_iff_cocycle."
-    - source: "Theorem 3.1(iii) (Date-Jimbo-Miwa discrete BKP)"
+    - source: "Theorem 3.1(iii) (Date-Jimbo-Miwa discrete BKP over any infinite field)"
       lean: "Boll3DChallenge.thm_djm_miwa"
       module: "Challenge"
       status: "proved"
-      note: "Backed by O2Param.djmMiwa_paramGenericAgreeOn."
-    - source: "Theorem 3.1(iii) (Smooth-at-diagonal non-gauge Miwa rule)"
+      note: "Backed by O2Param.djmMiwa_paramGenericAgreeOn (restricted to [Infinite K] since GenericAgreeS is non-vacuous over infinite fields)."
+    - source: "Theorem 3.1(iii) (Smooth-at-diagonal non-gauge Miwa rule over any infinite field)"
       lean: "Boll3DChallenge.thm_smooth_diag_miwa"
       module: "Challenge"
       status: "proved"
-      note: "Backed by O2Param.smoothDiagMiwa_paramGenericAgree."
-    - source: "Theorem 3.2(ii) (Degree <= 2 (-,-,-) parametric rigidity)"
+      note: "Backed by O2Param.smoothDiagMiwa_paramGenericAgree (restricted to [Infinite K] since GenericAgreeS is non-vacuous over infinite fields)."
+    - source: "Theorem 3.2(ii), global-consistency variant (A^4 consistency with c0 nowhere zero)"
       lean: "Boll3DChallenge.thm_deg2_reflNeg_dichotomy"
       module: "Challenge"
       status: "proved"
-      note: "Backed by O2Param.deg2ReflNegRule_paramGenericAgree_iff."
+      note: "Backed by O2Param.deg2ReflNegRule_paramGenericAgree_iff. Assumes global consistency on all of A^4 with c0 nowhere zero; the library's ParamDeg2.lean also proves the injective-tuple five-point collapse (deg2ReflNegRule_paramGenericAgreeOn_distinct) and pure-quadratic cases outside comparator.json."
     - source: "Theorem 4.2(iii) (Unconditional sBKP-support polynomial rigidity)"
       lean: "Boll3DChallenge.thm_sbkp_support_poly_rigid"
       module: "Challenge"
       status: "proved"
       note: "Backed by O2Param.sbkpSupport_polyParam_rigid."
-    - source: "Theorem 5.4(i) (Signed-graph rainbow-tree theorem)"
+    - source: "Supporting F2 affine-span / rainbow-tree lemma for Theorem 5.4(i)"
       lean: "Boll3DChallenge.thm_signed_graph_rainbow_tree"
       module: "Challenge"
       status: "proved"
-      note: "Backed by O2Face.SignedGraphW8.connected_card_bound_and_eq_iff."
-    - source: "Theorem 5.6(i) (Mixed-family Affine + EdgeQuad 3D Boll law)"
+      note: "Backed by O2Face.SignedGraphW8.Affine.connected_card_bound_and_eq_iff. States the F2 hypercube affine-independence criterion; the full char != 2 signed-edge rank theorem (signedGraph_hypercube_rank_eq_iff) is proved in SignedGraphW8.lean outside comparator.json."
+    - source: "Theorem 5.6(i), homogeneous one-orientation opposite-equal special case (c = 0, d = 0)"
       lean: "Boll3DChallenge.thm_mixed_aff_edge"
       module: "Challenge"
       status: "proved"
-      note: "Backed by O2Face.mixedAffEdge_genericAgreeS_iff."
+      note: "Backed by O2Face.mixedAffEdge_genericAgreeS_iff. Covers the homogeneous (c = 0, d = 0), fixed-orientation, opposite-equal slice; the full two-orientation coupling law and 12 mixed + 4 pure-edge word classification are proved in O2Face/ outside comparator.json."
     - source: "Theorem 5.6(iii) (Mixed-family sBKP + Miwa AABB obstruction)"
       lean: "Boll3DChallenge.thm_mixed_sbkp_miwa_obstruction"
       module: "Challenge"
@@ -289,10 +333,10 @@ alignment:
       module: "Challenge"
       status: "proved"
       note: "Backed by O2Face.admitsOppositeEqual_card."
-    - source: "Remark 6.4 (Guarded reducible sector vertex-capped systems)"
+    - source: "Remark 6.4 (Vertex-cap generic agreement given a supplied eight-slope regular datum)"
       lean: "Boll3DChallenge.thm_vertex_caps_genericAgreeS"
       module: "Challenge"
       status: "proved"
-      note: "Backed by O2Face.genericAgreeS_of_vertex_caps (all 7^4 lower label words admitted)."
+      note: "Backed by O2Face.genericAgreeS_of_vertex_caps; proves GenericAgreeS for multiaffine upper faces capped at a common vertex value whenever an eight-slope regular datum is supplied."
 
 acknowledgements: "Built with Lean 4 (v4.36.0), Mathlib, and Palomar Registry tooling."

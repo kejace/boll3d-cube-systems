@@ -549,17 +549,17 @@ theorem thm_miwa8_cocycle {K : Type*} [Field K] [Infinite K] {aL bL cL aU bU cU 
   rw [genericAgreeS_iff]
   exact IntegrableSystems.CubeType.O2Face.miwa8FaceSystem_nonzero_iff_cocycle hnzL hnzU
 
-/-- **Theorem 3 (Date–Jimbo–Miwa Discrete BKP)**: over any field `K`, `djmMiwa` is 4D-consistent
-for every parameter 4-tuple satisfying `α_i + α_j ≠ 0` (`i < j`). -/
-theorem thm_djm_miwa {K : Type*} [Field K] :
+/-- **Theorem 3 (Date–Jimbo–Miwa Discrete BKP, Theorem 3.1(iii))**: over any infinite field `K`,
+`djmMiwa` is 4D-consistent for every parameter 4-tuple satisfying `α_i + α_j ≠ 0` (`i < j`). -/
+theorem thm_djm_miwa {K : Type*} [Field K] [Infinite K] :
     ParamGenericAgreeOn (fun α : Fin 4 → K ↦ ∀ i j : Fin 4, i < j → α i + α j ≠ 0)
       (djmMiwa (K := K)) := by
   rw [paramGenericAgreeOn_iff]
   exact IntegrableSystems.CubeType.O2Param.djmMiwa_paramGenericAgreeOn
 
-/-- **Theorem 4 (Smooth-at-Diagonal Non-Gauge Miwa Rule)**: over any field `K`, `smoothDiagMiwa`
-is unrestrictedly 4D-consistent on all of `K⁴`. -/
-theorem thm_smooth_diag_miwa {K : Type*} [Field K] :
+/-- **Theorem 4 (Smooth-at-Diagonal Non-Gauge Miwa Rule, Theorem 3.1(iii))**: over any infinite
+field `K`, `smoothDiagMiwa` is unrestrictedly 4D-consistent on all of `K⁴`. -/
+theorem thm_smooth_diag_miwa {K : Type*} [Field K] [Infinite K] :
     ParamGenericAgree (smoothDiagMiwa (K := K)) := by
   rw [paramGenericAgree_iff, smoothDiagMiwa_eq]
   exact IntegrableSystems.CubeType.O2Param.smoothDiagMiwa_paramGenericAgree

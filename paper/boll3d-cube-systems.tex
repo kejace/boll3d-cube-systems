@@ -90,8 +90,10 @@ duality, rational divisor charts with coincidence slices for Schwarzian BKP,
 abstract-support binomial transmission, Miwa and edge-group purity, and
 affine rank-five and mixed-label bridges---and we contrast this rigidity with
 the guarded reducible sector, where vertex-capped upper faces admit all $7^4$
-lower label words. All theorems in this draft have been formally verified in
-Lean~4 using only the standard foundational axioms.
+lower label words. All theorems in Sections~2--6 have been formally verified in
+Lean~4 using only the standard foundational axioms (with the autonomous
+classification clause of Theorem~2.2 verified in the companion autonomous
+classification repository~\cite{Josefsson2026}).
 \end{abstract}
 
 % =====================================================================
@@ -202,12 +204,17 @@ with base equation $\mathrm{sBKP}=\mathrm{sBKP}^I$.
 
 \paragraph{Formal verification and computational observations.}
 All theorems, propositions, and lemmas in Sections~\ref{sec:o2p-setup}--\ref{sec:o2f-census}
-have been formally verified in Lean~4 using only the standard foundational axioms
-(propositional extensionality, classical choice, and quotient soundness), with
-no unproved placeholders and no trusted external evaluation. A few supplemental
-exact rational and finite-field computations (tangent-dimension probes and exact
-rational rank checks) are clearly
-identified in the text as computational observations rather than theorems.
+have been formally verified in Lean~4 (33 new modules under \texttt{O2Param/}
+and \texttt{O2Face/} atop the shared foundation of~\cite{Josefsson2026}) using
+only the standard foundational axioms (propositional extensionality, classical
+choice, and quotient soundness), with no unproved placeholders and no trusted
+external evaluation---except that the final autonomous-classification clause of
+Theorem~\ref{thm:o2p-diag} composes the diagonal specialization bridge with the
+autonomous classification theorem verified in the companion repository
+of~\cite{Josefsson2026}. A few supplemental exact rational and finite-field
+computations (tangent-dimension probes and exact rational rank checks) are
+clearly identified in the text as computational observations rather than
+theorems.
 
 % =====================================================================
 \section{Parametric setup and smooth-at-diagonal deformations}\label{sec:o2p-setup}
@@ -441,9 +448,10 @@ $\phi_{ij}\in\K^\times$ ($1\le i<j\le4$) such that on every face $(i,j,k)$,
  b_{ijk} = -\mu\,\phi_{ij}\phi_{jk},\qquad
  c_{ijk} = \mu\,\phi_{ik}\phi_{jk}.
 \end{equation}
-\item Conversely, for any field $\K$, parameter set $A$, $\mu\in\K$, and
+\item Conversely, for any infinite field $\K$, parameter set $A$, $\mu\in\K$, and
 $\phi:A\times A\to\K$, the cocycle Miwa rule defined by~\eqref{eq:miwa-cocycle}
-is globally consistent on $A^4$.
+is globally consistent on $A^4$ (with the underlying rational identity holding
+on $\{x_\emptyset x_1 x_2 x_3 x_4\neq 0\}$ over any field $\K$).
 \end{enumerate}
 \end{theorem}
 
