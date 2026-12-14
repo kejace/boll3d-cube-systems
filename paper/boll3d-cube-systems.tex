@@ -80,9 +80,17 @@ construct an eleven-coordinate mixed Miwa--binomial family for arbitrary
 antipodal Miwa forms alongside an arbitrary-parameter Miwa--affine obstruction,
 classify all $275$ admissible quartic binomial supports into $18$
 hyperoctahedral orbits with exact cocycle law $K_1=K_2=K_3=K_4$ over every
-commutative group, and establish complete realization witnesses ($165$
-eight-face and $39$ opposite-equal lower bounds) across the seven-label
-untwisted alphabet. All theorems in this draft have been formally verified in
+commutative group, and establish the unconditional exact untwisted seven-label
+census over every field of characteristic zero: out of all $7^8=5{,}764{,}801$
+eight-face words (and $7^4=2{,}401$ opposite-equal words) with arbitrary
+parameters on every facet, precisely $165$ eight-face words and $39$
+opposite-equal words admit a four-dimensionally consistent system. The
+necessity proof is purely algebraic and structural---combining antipodal
+duality, rational divisor charts with coincidence slices for Schwarzian BKP,
+abstract-support binomial transmission, Miwa and edge-group purity, and
+affine rank-five and mixed-label bridges---and we contrast this rigidity with
+the guarded reducible sector, where vertex-capped upper faces admit all $7^4$
+lower label words. All theorems in this draft have been formally verified in
 Lean~4 using only the standard foundational axioms.
 \end{abstract}
 
@@ -193,7 +201,7 @@ with base equation $\mathrm{sBKP}=\mathrm{sBKP}^I$.
 \end{enumerate}
 
 \paragraph{Formal verification and computational observations.}
-All theorems, propositions, and lemmas in Sections~\ref{sec:o2p-setup}--\ref{sec:o2f}
+All theorems, propositions, and lemmas in Sections~\ref{sec:o2p-setup}--\ref{sec:o2f-census}
 have been formally verified in Lean~4 using only the standard foundational axioms
 (propositional extensionality, classical choice, and quotient soundness), with
 no unproved placeholders and no trusted external evaluation. A few supplemental
@@ -850,7 +858,7 @@ In characteristic zero, without assuming any weight equality among the four
 affine facets, $\GA$ holds if and only if all common direction weights coincide
 ($j_0.r=j_1.r=b$, $i_1.r=i_0.r$, and all four $(p,q)$ pairs agree) and
 \eqref{eq:aff-edge-coupling} holds. Restricting to normalized labels
-$\{A,T,E,X\}$ over $\Q$ (where $E$ has $d=0$, $X$ has $b=-1,d=1$, $A$ has $c=0$,
+$\{A,T,E,X\}$ over any field of characteristic zero (where $E$ has $d=0$, $X$ has $b=-1,d=1$, $A$ has $c=0$,
 and $T$ has $c=1$ with $(1+p)(1+q)(1+r)=0$), essentiality forces opposite affine
 labels to coincide, yielding exact necessity and sufficiency for precisely $12$
 mixed opposite-equal words---the six patterns
@@ -874,7 +882,8 @@ zero, none of the five fixed-parameter four-face mixtures
 $\mathrm{sBKP}+M_{1,1}$ (\textup{AAAB} or \textup{AABB}),
 $M_{1,1}+E(1,1,0)$ (\textup{AABB}), $\mathrm{sBKP}+A(1,1,1,1,0)$
 (\textup{AABB}), or $\mathrm{sBKP}+B_{1237}(1)$ (\textup{AABB}) satisfies
-$\GA$.
+$\GA$ (these five fixed-parameter obstructions are subsumed by the
+arbitrary-parameter class purity theorem of Section~\ref{sec:o2f-census}).
 \end{enumerate}
 \end{theorem}
 
@@ -998,115 +1007,430 @@ iff $\kappa_1^2=1$ and $\kappa_2^2=\kappa_4^2$.
 \end{enumerate}
 \end{theorem}
 
-\subsection*{Untwisted seven-label census and realization lower bounds}
+% =====================================================================
+\section{Exact arbitrary-parameter untwisted seven-label census}\label{sec:o2f-census}
 
-To organize the mixed-family landscape across all seven irreducible autonomous
-families of Section~\ref{sec:setting} with fixed untwisted incidence, introduce
-the seven-letter normal-form alphabet
+We now establish the complete arbitrary-parameter classification of consistent
+eight-face and opposite-equal systems whose facets carry literal untwisted
+normal forms from the seven irreducible autonomous families of
+Section~\ref{sec:setting}. Introduce the seven-letter normal-form alphabet
 \[
  \Sigma = \{A,\,T,\,M,\,E,\,X,\,B,\,S\},
 \]
-standing respectively for homogeneous affine $A(1,p,q,r,0)$, essential affine
-$A(1,p,q,r,1)$ with $(1+p)(1+q)(1+r)=0$, Miwa $M_{a,b}$ ($ab\ne0$), generic edge
-quadric $E(1,b,0)$ ($b\ne0$), exceptional edge quadric $E(1,-1,1)$, agreeing
-quartic binomial $B_A(\kappa)$ ($\kappa\ne0$), and untwisted Schwarzian BKP
-$\mathrm{sBKP}$. An \emph{eight-face label word} $w\in(\Sigma\times\Sigma)^4$
-specifies lower and upper labels along the four increasing facet normals; an
-\emph{opposite-equal label word} $w\in\Sigma^4$ repeats the same label (and,
-semantically, the same polynomial) on opposite facets.
+standing respectively for homogeneous affine $A(1,p,q,r,0)$ ($pqr\ne0$),
+essential affine $A(1,p,q,r,1)$ ($pqr\ne0$ and $(1+p)(1+q)(1+r)=0$),
+Miwa $M_{a,b}$ ($ab\ne0$), generic edge quadric $E(1,b,0)$ ($b\ne0$),
+exceptional edge quadric $E(1,-1,1)$, agreeing quartic binomial $B_A(\kappa)$
+($\kappa\ne0$), and untwisted Schwarzian BKP $\mathrm{sBKP}$. An
+\emph{eight-face label word} $w\in(\Sigma\times\Sigma)^4$ assigns a lower label
+and an upper label to each of the four increasing facet normals
+$n\in\{1,2,3,4\}$; an \emph{opposite-equal label word} $w\in\Sigma^4$ repeats
+the same label (and, semantically, the same polynomial) on opposite facets.
 
-\begin{theorem}[Untwisted seven-label census and realization lower bounds]\label{thm:o2f-untwisted}
-\leavevmode
+For the structural necessity argument, group $\Sigma$ into five coarse classes
+$\mathcal C=\{\mathrm{Lin},\mathrm{M},\mathrm{Ed},\mathrm{B},\mathrm{S}\}$ via
+$\{A,T\}\mapsto\mathrm{Lin}$, $\{M\}\mapsto\mathrm{M}$,
+$\{E,X\}\mapsto\mathrm{Ed}$, $\{B\}\mapsto\mathrm{B}$, and
+$\{S\}\mapsto\mathrm{S}$, allowing arbitrary nonzero scalar multiples and
+general homogeneous edge parameters $E(a,b,c)$ ($ab\ne0$) so that every class
+is closed under nonzero scaling and local vertex reversal
+$\operatorname{rev}:(f_0,\dots,f_7)\mapsto(f_7,\dots,f_0)$. Specifically,
+$\operatorname{rev}$ acts on the five classes by
+\begin{align*}
+ A(s,p,q,r,c) &\mapsto A(spqr,\,p^{-1},q^{-1},r^{-1},\,c), &
+ M_{a,b} &\mapsto M_{a,b}, &
+ E(a,b,c) &\mapsto E(b,a,c),\\
+ B_A(\kappa) &\mapsto -\kappa\,B_A(\kappa^{-1}), &
+ \mathrm{sBKP} &\mapsto -\mathrm{sBKP}, & &
+\end{align*}
+since each of the seven agreeing quartic supports $A$ is self-dual under
+$i\mapsto 7-i$.
+
+Let $\ell_n$ and $u_n$ denote the lower and upper facets normal to
+$n\in[4]:=\{1,2,3,4\}$, with lower output $y_n=x_{[4]\setminus\{n\}}$ and shared top
+output $R=x_{1234}$ in the rational function field $F=\K(z_0,\dots,z_{10})$ of
+the eleven initial coordinates. Write a multiaffine rule as
+$Q=Q^0+f_7 Q^1$, with sensitivity Wronskians
+$W_s(Q)=\partial_s Q^0\cdot Q^1 - Q^0\cdot\partial_s Q^1$ ($0\le s\le 6$) and
+corner--top Wronskian $W_{07}(Q)=\partial_0 Q\cdot\partial_7 Q - Q\cdot\partial_0\partial_7 Q$
+(a polynomial in $f_1,\dots,f_6$ alone). On every facet in the five classes,
+$Q^1\ne0$, $W_s(Q)\ne0$ for all $0\le s\le 6$, and $W_{07}(Q)\ne0$.
+
+\begin{proposition}[Antipodal duality]\label{prop:antipodal-duality}
+Let $\K$ be an infinite field and let $\mathcal S$ be an eight-face system
+whose eight facets belong to the five classes $\mathcal C$. Define the
+\emph{antipodal dual system} $\mathcal S^\tau$ by vertex complementation
+$v\mapsto\{1,2,3,4\}\setminus v$, placing $u_n\circ\operatorname{rev}$ on the
+lower facet $\ell_n$ and $\ell_n\circ\operatorname{rev}$ on the upper facet
+$u_n$ for every $n\in\{1,2,3,4\}$. Then $\mathcal S^\tau$ has the swapped class
+word $((c_n)_2,(c_n)_1)_{n=1}^4$, and
+\[
+ \GA(\mathcal S)\implies \GA(\mathcal S^\tau).
+\]
+\end{proposition}
+
+\begin{proof}
+Let $z=(z_0,\dots,z_{10})\in F^{11}$ be the generic initial datum in
+$F=\K(z_0,\dots,z_{10})$. Because each lower facet $\ell_n$ has $Q^1\ne0$ and
+$W_s\ne0$ for $s\in\{4,5,6\}$, its solved output $y_n=-Q^0/Q^1\in F$ is a
+non-constant M\"obius function of its private weight-$2$ variable (absent from
+all other inputs of an adjacent upper facet). Consequently, for every
+$n\in\{1,2,3,4\}$, the seven entering inputs of $u_n$ are algebraically
+independent over $\K$. In particular, every nonzero polynomial in those seven
+inputs is nonzero in $F$, so all eight forward slopes are nonzero at $z$ and
+$\GA(\mathcal S)$ yields a completed generic $4$-cube $P\in F^{16}$ satisfying
+all eight facet equations.
+
+Let $t\in F^{11}$ be the eleven top coordinates of $P$ (namely $R$, the four
+$y_n$, and the six $x_{ij}$), which form the initial datum of $\mathcal S^\tau$:
+\[
+\begin{tikzcd}[column sep=4.8em,row sep=2.0em]
+ z\in F^{11} \arrow[r,"{\text{forward }\mathcal S}"] &
+ P\in F^{16} \arrow[r,"{\tau}"] \arrow[d,"{\text{top }11}"'] &
+ P^\tau\in F^{16} \\
+ & t\in F^{11} \arrow[ur,"{\text{forward }\mathcal S^\tau}"'] &
+\end{tikzcd}
+\]
+For every facet $Q$ of $\mathcal S$, multiaffinity gives the identity
+$\partial_0 Q(P)\cdot\partial_7 Q(P) = W_{07}(Q)(f_1,\dots,f_6)$ whenever
+$Q(P)=0$. Since $W_{07}(Q)$ is a nonzero polynomial in six algebraically
+independent inputs, $\partial_0 Q(P)\ne0$ on all eight facets. Thus backward
+evolution solves uniquely for every $x_n$ from $u_n(P)=0$ and for $x_\emptyset$
+from each $\ell_n(P)=0$, showing both that $\K(t)=F$ and that all four upper
+solves of $\mathcal S^\tau$ at $t$ agree with $x_\emptyset$. Because eleven
+generators of a field of transcendence degree~$11$ are algebraically
+independent over $\K$, evaluation at $t$ embeds $\K[T_0,\dots,T_{10}]\hookrightarrow F$.
+Therefore the cleared regularity polynomial $G(\mathcal S^\tau)$ is nonzero
+(it does not vanish at $t$) and the three cleared cross polynomials
+$C_{1j}(\mathcal S^\tau)$ vanish identically (they vanish at $t$). Criterion~\eqref{eq:ga-poly}
+over the infinite field $\K$ gives $\GA(\mathcal S^\tau)$.
+\end{proof}
+
+Proposition~\ref{prop:antipodal-duality} supplies an automatic mirror to every
+local obstruction by exchanging lower and upper facets on all four normals.
+Using it, we prove complete arbitrary-parameter class purity without Gr\"obner
+certificates or parameter specializations.
+
+\begin{theorem}[Arbitrary-parameter class purity and edge-group rigidity]\label{thm:class-purity}
+Let $\K$ be a field of characteristic zero and let $\mathcal S$ be an
+eight-face system whose eight facets lie in the five classes $\mathcal C$ with
+arbitrary nonzero parameters. If $\GA(\mathcal S)$ holds, then the class word
+$c=((c_n)_1,(c_n)_2)_{n=1}^4$ of $\mathcal S$ belongs to one of seven allowed
+patterns:
+\begin{enumerate}[label=\textup{(\arabic*)},itemsep=1pt]
+\item five homogeneous patterns: all-$\mathrm{Lin}$, all-$\mathrm{M}$,
+  all-$\mathrm{S}$, all-$\mathrm{B}$, or all-$\mathrm{Ed}$;
+\item paired Miwa--binomial: $(\mathrm{M},\mathrm{M})$ on one normal direction
+  and $(\mathrm{B},\mathrm{B})$ on the remaining three normals;
+\item two-orientation edge--affine: $(\mathrm{Ed},\mathrm{Ed})$ on the two
+  normals $\{1,2\}$ (or $\{3,4\}$) sharing a middle cube axis, and
+  $(\mathrm{Lin},\mathrm{Lin})$ on the complementary pair of normals.
+\end{enumerate}
+Moreover, whenever a facet on normal $n$ lies in $\mathrm{Ed}$, all four
+facets in its middle-axis group $\{n,\sigma(n)\}$ (under the involution
+$\sigma=(1\,2)(3\,4)$) carry projectively equal edge quadrics; in normalized
+form ($a=1$), all four facets of an edge group are identical polynomials.
+\end{theorem}
+
+\begin{proof}
+Because $\K$ is infinite, criterion~\eqref{eq:ga-poly} yields the cleared cross
+identities $B_i A_j = B_j A_i$ in $\K[z_0,\dots,z_{10}]$ for all
+$i,j\in\{1,2,3,4\}$, where $A_i,B_i$ are the cleared upper slope and constant
+parts of $u_i$. In particular, at any specialization $q$ in a field extension
+$L/\K$, a pole mismatch ($A_i(q)=0\ne B_i(q)$ while $A_j(q)\ne0$) or zero
+mismatch ($B_i(q)=0\ne A_i(q)$ while $B_j(q)\ne0$) is impossible. We eliminate
+the five classes in priority order $\mathrm{S}\to\mathrm{B}\to\mathrm{M}\to\mathrm{Ed}\to\mathrm{Lin}$.
+
+\paragraph{Step 1: Schwarzian BKP purity.}
+Suppose some lower facet $\ell_n$ lies in $\mathrm{S}$. Its cleared slope
+$\sigma_n=S^1$ (cubic) and constant term $h_{0,n}=S^0$ (quartic) are both
+affine in the origin vertex $x_\emptyset$ with nonzero leading coefficients in
+the remaining six coordinates of $\ell_n$. Solving linearly for $x_\emptyset$
+produces explicit rational charts $q_{\mathrm{pole}},q_{\mathrm{zero}}\in F^{11}$
+parameterizing the pole divisor $\{\sigma_n=0\}$ and zero divisor
+$\{h_{0,n}=0\}$ respectively, on which the ten coordinates other than
+$x_\emptyset$ remain algebraically independent over $\K$---in particular, the
+four $n$-variables $(x_n,x_{na},x_{nb},x_{ne})$ are completely free, and every
+bystander lower facet $\ell_m$ ($m\ne n$) has algebraically independent inputs
+and hence nonzero slope and constant term.
+
+We claim that the opposite upper cleared slope satisfies
+$A_n(q_{\mathrm{pole}})\ne0$ and $A_n(q_{\mathrm{zero}})\ne0$. If $u_n\notin\mathrm{S}$,
+this is immediate from algebraic independence of the four $n$-variables and
+non-vanishing of the bystander outputs $y_m$. If $u_n\in\mathrm{S}$, there are
+two purely algebraic subcases:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item If all three bystander lower facets $\ell_m$ ($m\ne n$) also belong to
+  $\mathrm{S}$, then the four facets involved are parameter-free up to nonzero
+  scalars, and rational specialization of $q_{\mathrm{pole}}$ and
+  $q_{\mathrm{zero}}$ to a single explicit rational point on each divisor
+  witnesses $A_n\ne0$.
+\item Otherwise, some bystander lower facet $\ell_m$ ($m\ne n$) is not
+  $\mathrm{S}$. Restrict the four free $n$-variables to the coincidence slice
+  equating the two pair inputs of $u_n$ that lie outside $\ell_m$. On each of
+  the three coincidence slices, the cubic $\mathrm{sBKP}$ slope factors
+  identically into three linear differences:
+  \begin{align*}
+   S^1(x_n,x_{na},t,t,y_e,y_b,y_a) &= -(x_n-y_a)(x_{na}-t)(y_e-y_b),\\
+   S^1(x_n,a,b,a,y_e,y_b,y_a) &= -(x_n-y_b)(a-b)(y_e-y_a),\\
+   S^1(x_n,a,a,t,y_e,y_b,y_a) &= (x_n-y_e)(a-t)(y_b-y_a).
+  \end{align*}
+  On the slice isolating the non-$\mathrm{S}$ bystander $\ell_m$, all three
+  factors are nonzero in $F$: the raw pair difference is nonzero by algebraic
+  independence; the difference of the other two bystander outputs is nonzero
+  because one contains a private independent variable absent from the other;
+  and $y_m\ne x_n$ because no class form in
+  $\{\mathrm{Lin},\mathrm{M},\mathrm{Ed},\mathrm{B}\}$ satisfies the
+  $\mathrm{sBKP}$ coincidence identity returning $f_1,f_2$, or $f_3$
+  identically when two pair inputs coincide. By rational specialization,
+  $A_n\ne0$ on both charts.
+\end{itemize}
+Now let $i\ne n$ and suppose $u_i\notin\mathrm{S}$. On $q_{\mathrm{pole}}$,
+the lower facet $\ell_n$ has a pole while all other lowers are regular and
+nonzero. If $u_i\in\{\mathrm{Lin},\mathrm{M},\mathrm{Ed}\}$, its top slope is
+independent of the entering lower output $y_n$ while its constant term depends
+nontrivially on $y_n$ (for $\mathrm{Ed}$ in slots~$4$ or~$6$, the partner
+affine factor is nonzero by private-variable independence of the third lower),
+giving $A_i(q_{\mathrm{pole}})=0\ne B_i(q_{\mathrm{pole}})$, contradicting
+$B_i A_n = B_n A_i$. If $u_i=B_A(\kappa)$, then the slot receiving $y_n$ lies
+either in $A^c$ (giving a pole mismatch on $q_{\mathrm{pole}}$) or in $A$
+(giving a pole mismatch on $q_{\mathrm{zero}}$, where the zero of $y_n$ in the
+denominator of $u_i$ produces $A_i(q_{\mathrm{zero}})=0\ne B_i(q_{\mathrm{zero}})$).
+Hence $\ell_n\in\mathrm{S}$ forces $u_i\in\mathrm{S}$ for all $i\ne n$. By
+Proposition~\ref{prop:antipodal-duality}, $u_n\in\mathrm{S}$ forces
+$\ell_i\in\mathrm{S}$ for all $i\ne n$, and iterating twice forces all eight
+facets into $\mathrm{S}$.
+
+\paragraph{Step 2: Quartic binomial purity in the $\mathrm{S}$-free sector.}
+Assume no facet is $\mathrm{S}$, and let $\mathcal B_{\mathrm{low}}$ and
+$\mathcal B_{\mathrm{up}}$ be the sets of normals carrying a binomial lower or
+upper facet. Working abstractly with any agreeing support $A$ (using only
+membership of each slot in $A$ or $A^c$), a binomial upper facet transmits
+every zero and pole of its seven inputs multiplicatively.
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item If two distinct normals $n\ne n'$ lie in $\mathcal B_{\mathrm{up}}$ while
+  $\ell_{n'}\notin\mathrm{B}$, specializing to the zero divisor of $\ell_{n'}$
+  gives a pole or zero mismatch between $u_n$ (which sees $y_{n'}$) and
+  $u_{n'}$ (which does not). Thus $|\mathcal B_{\mathrm{up}}|\ge2$ implies
+  $\mathcal B_{\mathrm{up}}\subseteq\mathcal B_{\mathrm{low}}$, and by
+  Proposition~\ref{prop:antipodal-duality} $|\mathcal B_{\mathrm{low}}|\ge2$
+  implies $\mathcal B_{\mathrm{low}}\subseteq\mathcal B_{\mathrm{up}}$.
+\item If $|\mathcal B_{\mathrm{up}}|=1$, say $\mathcal B_{\mathrm{up}}=\{n\}$,
+  then specializing to the hyperplane $x_n=0$ (when no other lower is binomial)
+  or to $x_{nn'}=0$ (when a single other lower $\ell_{n'}$ is binomial) creates
+  a pole or zero mismatch between $u_n$ and an adjacent non-binomial upper
+  facet, forcing $|\mathcal B_{\mathrm{low}}|\ge2$ and hence
+  $\mathcal B_{\mathrm{low}}\subseteq\mathcal B_{\mathrm{up}}$, a contradiction.
+  By $\tau$-duality, $\mathcal B_{\mathrm{low}}=\mathcal B_{\mathrm{up}}=\mathcal B$
+  with $|\mathcal B|\in\{0,2,3,4\}$.
+\item If $|\mathcal B|=3$ with sole non-binomial normal $j$, specializing to
+  the zero divisor of $\ell_j$ rules out $u_j\in\mathrm{Lin}$ (its numerator
+  has a nonzero constant coefficient on a pair variable of $j$), while
+  specializing to the raw edge-slope hyperplane $Y_0=0$ rules out
+  $u_j\in\mathrm{Ed}$ (the binomial uppers stay regular and nonzero, whereas
+  $Y_1 Y_3$ is nonzero modulo $Y_0$ because the corner variable $x_\emptyset$
+  appears to power $\pm1$ in the binomial output). Hence $u_j\in\mathrm{M}$,
+  and by $\tau$-duality $\ell_j\in\mathrm{M}$.
+\item If $|\mathcal B|=2$, freezing the complementary coordinates outside the
+  three pair variables incident to a non-binomial normal $i$ and comparing
+  degrees/monomial supports eliminates $\mathrm{Lin}$ and $\mathrm{M}$ on the
+  two non-binomial normals $i,j$; the remaining case where both normals carry
+  $\mathrm{Ed}$ is excluded by matching the lower edge pole of $\ell_i$ against
+  $u_j$ and a binomial upper $u_k$ (when the two lower poles coincide, $u_j$
+  has order $-1$ while $u_k$ has even order in $\{0,\pm2\}$).
+\end{itemize}
+Thus any binomial facet forces either all-$\mathrm{B}$ or a single
+$(\mathrm{M},\mathrm{M})$ normal paired with six $\mathrm{B}$ facets.
+
+\paragraph{Step 3: Miwa purity in the $\{\mathrm{Lin},\mathrm{M},\mathrm{Ed}\}$ sector.}
+Assume all eight facets lie in $\{\mathrm{Lin},\mathrm{M},\mathrm{Ed}\}$ and
+some upper facet $u_\ell$ lies in $\mathrm{M}$. On the raw-slope hyperplane
+$x_\ell=0$, every lower facet has regular nonzero slope and every other upper
+facet stays regular, so the cross identity forces the cleared Miwa numerator
+$x_{\ell a} y_a - x_{\ell b} y_b + x_{\ell e} y_e$ to vanish modulo $x_\ell$.
+Differentiating with respect to the private pair variable of each lower output
+$y_m$ ($m\ne\ell$) forces $x_\ell$ to divide the sensitivity Wronskian
+$W_s(\ell_m)$. Among $\{\mathrm{Lin},\mathrm{M},\mathrm{Ed}\}$, only Miwa has
+$W_s$ divisible by $x_\ell$ (namely $\pm ab\,x_\emptyset x_\ell$), forcing
+$\ell_m\in\mathrm{M}$ for all $m\ne\ell$. Applying
+Proposition~\ref{prop:antipodal-duality} and iterating forces all eight facets
+into $\mathrm{M}$.
+
+\paragraph{Step 4: Edge-group purity and parameter equality in $\{\mathrm{Lin},\mathrm{Ed}\}$.}
+Finally, assume all eight facets lie in $\{\mathrm{Lin},\mathrm{Ed}\}$. If an
+upper facet $u_\ell=E(a,b,c)$ ($ab\ne0$) has middle axis $v$ (the middle
+element of $[4]\setminus\{\ell\}$), then on its raw-slope hyperplane
+$Y_0=a x_\ell + b x_{\ell v} + c=0$, all other upper facets stay regular,
+forcing $Y_1 Y_3\equiv0\pmod{Y_0}$ and hence $Y_1\equiv0$ or $Y_3\equiv0$
+modulo $Y_0$. Expanding the resulting cleared polynomial in the origin
+variable $x_\emptyset$ excludes $\mathrm{Lin}$ (whose $x_\emptyset$-coefficient
+is a nonzero constant) and forces the partner lower facet $\ell_{\sigma(\ell)}$
+(where $\sigma=(1\,2)(3\,4)$ pairs the two normals sharing middle axis $v$) to
+be a nonzero scalar multiple of $E(a,b,c)$. Likewise, if a lower facet
+$\ell_\ell=E(a,b,c)$ did not match $\ell_{\sigma(\ell)}$ up to nonzero scalar,
+its lower pole $e=a x_\emptyset + b x_v + c=0$ would be isolated from the
+remaining three lower facets, producing a pole mismatch between $u_\ell$ (which
+is regular along $e=0$) and an adjacent upper facet $u_i$. Combining these two
+implications with Proposition~\ref{prop:antipodal-duality} forces all four
+facets of the middle-axis group $\{\ell,\sigma(\ell)\}$ to be nonzero scalar
+multiples of the same edge quadric $E(a,b,c)$. In normalized form ($a=1$), the
+coefficients of $X_0 X_5$, $X_0 X_7$, and $X_0$ uniquely recover the scalar
+multiplier and $(b,c)$, so all four facets of the group are literally identical.
+\end{proof}
+
+Combining Theorem~\ref{thm:class-purity} with label-level bridges in the
+pure-affine and mixed affine--edge sectors closes the untwisted seven-label
+census unconditionally over every field of characteristic zero.
+
+\begin{theorem}[Exact untwisted seven-label census]\label{thm:o2f-untwisted}
+Let $\K$ be any field of characteristic zero.
 \begin{enumerate}[label=\textup{(\roman*)},itemsep=1pt]
 \item \textbf{Exact disjoint census ($165$ eight-face / $39$ opposite-equal):}
-the five classes of literal untwisted label words listed in
-Table~\ref{tab:o2f-untwisted-census}---namely the $142$ permitted pure-affine
-words ($16$ opposite-equal), the $4$ pure-edge words, the $12$ mixed
-affine--edge words, the $4$ paired Miwa--binomial (\textup{MBBB}) placements,
-and the $3$ homogeneous nonlinear words
-(\textup{MMMM}, \textup{BBBB}, \textup{SSSS})---are pairwise disjoint, giving
-exact cardinalities $165$ (eight-face) and $39$ (opposite-equal).
-\item \textbf{Complete sufficiency and semantic cardinality lower bounds:}
-over every field $\K$ of characteristic zero, each of the $165$ eight-face
-census words admits a correctly labelled eight-face system satisfying $\GA$,
-and each of the $39$ opposite-equal census words admits a correctly labelled
-opposite-equal system (with identical polynomials on opposite facets)
-satisfying $\GA$. Consequently, the numbers of semantically realizable
-untwisted label patterns satisfy the unconditional lower bounds
+the five realized classes listed in Table~\ref{tab:o2f-untwisted-census}---the
+$142$ permitted pure-affine words ($16$ opposite-equal), the $4$ pure-edge
+words, the $12$ mixed affine--edge words, the $4$ paired Miwa--binomial
+(\textup{MBBB}) placements, and the $3$ homogeneous nonlinear words
+(\textup{MMMM}, \textup{BBBB}, \textup{SSSS})---are pairwise disjoint and
+partition all $7^8=5{,}764{,}801$ eight-face words and all $7^4=2{,}401$
+opposite-equal words into realized and excluded strata with zero gap.
+\item \textbf{Unconditional arbitrary-parameter necessity and sufficiency:}
+an eight-face word $w\in(\Sigma\times\Sigma)^4$ admits a correctly labelled
+eight-face system satisfying $\GA$ over $\K$ (with arbitrary nonzero parameters
+on every facet) if and only if $w$ belongs to the $165$-word census; an
+opposite-equal word $w\in\Sigma^4$ admits a correctly labelled opposite-equal
+system (with identical polynomials on opposite facets) satisfying $\GA$ over
+$\K$ if and only if $w$ belongs to the $39$-word census. In particular,
 \begin{align*}
- \#\{\text{realizable eight-face words in }(\Sigma\times\Sigma)^4\} &\ge 165,\\
- \#\{\text{realizable opposite-equal words in }\Sigma^4\} &\ge 39.
+ \#\{\text{realizable eight-face words in }(\Sigma\times\Sigma)^4\} &= 165,\\
+ \#\{\text{realizable opposite-equal words in }\Sigma^4\} &= 39.
 \end{align*}
 \end{enumerate}
 \end{theorem}
 
+\begin{proof}
+Sufficiency for all $165$ eight-face words and all $39$ opposite-equal words
+over every field of characteristic zero follows from Theorems~\ref{thm:o2f-miwa-sbkp},
+\ref{thm:o2f-affine}, \ref{thm:o2f-mixed}, \ref{thm:o2f-miwa-binom}, and
+\ref{thm:o2f-binom} (as summarized in Table~\ref{tab:o2f-untwisted-census}).
+
+For necessity of the eight-face census, let $\mathcal S$ realize
+$w\in(\Sigma\times\Sigma)^4$ with $\GA(\mathcal S)$. By
+Theorem~\ref{thm:class-purity}, the coarse class word of $w$ lies in one of
+the seven allowed class patterns:
+\begin{enumerate}[label=\textup{(\alph*)},itemsep=1pt]
+\item \emph{Singleton nonlinear classes ($\mathrm{M}$, $\mathrm{B}$, $\mathrm{S}$, and paired $\mathrm{M}$--$\mathrm{B}$):}
+  each of these classes contains a single label of $\Sigma$, immediately
+  yielding $\mathrm{MMMM}$, $\mathrm{BBBB}$, $\mathrm{SSSS}$, and the four
+  $\mathrm{MBBB}$ placements.
+\item \emph{All-$\mathrm{Ed}$:}
+  by Theorem~\ref{thm:class-purity}, all four normalized facets inside each
+  middle-axis group $\{1,2\}$ and $\{3,4\}$ are identical polynomials, so each
+  group is uniformly labelled $E$ ($d=0$) or $X$ ($b=-1,d=1$), yielding
+  precisely the four words $\mathrm{EEEE}$, $\mathrm{EEXX}$, $\mathrm{XXEE}$,
+  and $\mathrm{XXXX}$.
+\item \emph{Mixed $(\mathrm{Ed},\mathrm{Lin})$:}
+  again by Theorem~\ref{thm:class-purity}, the four facets of the edge group
+  share a common normalized edge quadric $E(1,b,d)$, placing $\mathcal S$
+  directly inside the single-edge-group family of Theorem~\ref{thm:o2f-mixed}(i).
+  Over any field $\K$ of characteristic zero, the coupling
+  law~\eqref{eq:aff-edge-coupling} and essentiality of label $T$ force $w$ to
+  be one of the $12$ mixed opposite-equal words.
+\item \emph{All-$\mathrm{Lin}$ (affine rank-five bridge):}
+  all eight slopes are nonzero constants, so $\GA(\mathcal S)$ over the
+  infinite field $\K$ forces forward agreement at every $z\in\K^{11}$. The
+  forward map $z\mapsto P(z)\in\K^{16}$ is an injective affine map whose
+  $11$-dimensional image lies in the solution space of $A y + c_w = 0$, where
+  $A$ is the $8\times 16$ facet coefficient matrix with full facet support and
+  $c_w\in\{0,1\}^8$ is the constant column. Hence $\operatorname{rank}(A)\le5$.
+  On the other hand, the five-row independence argument in the proof of
+  Theorem~\ref{thm:o2f-affine}(i) shows $\operatorname{rank}(A)\ge5$. Thus
+  $\operatorname{rank}(A)=5$ and $y=-P(0)$ solves $A y = c_w$. Applying the
+  field-generic column-space obstruction of Theorem~\ref{thm:o2f-affine}(i)
+  rules out Exclusions~\textup{1} and~\textup{2} over $\K$, leaving precisely
+  the $142$ permitted pure-affine words.
+\end{enumerate}
+Finally, for opposite-equal necessity, doubling $w\in\Sigma^4$ to
+$(w,w)\in(\Sigma\times\Sigma)^4$ turns any opposite-equal realization into an
+eight-face realization, so $(w,w)$ lies in the $165$-word census; its diagonal
+intersection with $\{u\in(\Sigma\times\Sigma)^4 : u_n=(w_n,w_n)\}$ consists of
+precisely the $39$ opposite-equal words.
+\end{proof}
+
 \begin{table}[ht]
 \centering
 \scriptsize
-\setlength{\tabcolsep}{5.5pt}
-\caption{Exact census of realized literal untwisted label patterns over the
-seven-family alphabet $\Sigma=\{A,T,M,E,X,B,S\}$
-(Theorem~\ref{thm:o2f-untwisted}). All $165$ eight-face and $39$ opposite-equal
-words are realized over every field of characteristic zero.}
+\setlength{\tabcolsep}{4.5pt}
+\caption{Zero-gap partition of all $7^8=5{,}764{,}801$ eight-face words and all
+$7^4=2{,}401$ opposite-equal words over the untwisted normal-form alphabet
+$\Sigma=\{A,T,M,E,X,B,S\}$ (Theorems~\ref{thm:class-purity}
+and~\ref{thm:o2f-untwisted}). Strata are ordered by highest-priority class
+occurring; every realized word is achieved and every excluded word is ruled out
+for arbitrary parameters over every field of characteristic zero.}
 \label{tab:o2f-untwisted-census}
-\begin{tabular}{@{}L{4.2cm}ccL{7.6cm}@{}}
+\begin{tabular}{@{}L{3.15cm}rrrrrL{4.65cm}@{}}
 \toprule
-Untwisted label class & 8-face & Opp.-eq. & Realization and exact parameter law\\
+Stratum (by first class) & 8-face total & Real. & Excluded & Opp.\ real. & Opp.\ excl. & Realized patterns \& law\\
 \midrule
-Permitted pure-affine ($\{A,T\}$) & $142$ & $16$ & $S_4$-transport of $20$ integer witnesses (Thm.~\ref{thm:o2f-affine})\\
-Pure edge-quadric ($\{E,X\}$) & $4$ & $4$ & $\mathrm{EEEE},\mathrm{EEXX},\mathrm{XXEE},\mathrm{XXXX}$ at $b=-1$ (Thm.~\ref{thm:o2f-mixed}(i))\\
-Mixed affine--edge ($\{A,T,E,X\}$) & $12$ & $12$ & $6$ words + $6$ $\rho$-reversals; coupling~\eqref{eq:aff-edge-coupling} (Thm.~\ref{thm:o2f-mixed}(i))\\
-Paired Miwa--binomial (\textup{MBBB}) & $4$ & $4$ & $11$-coordinate chart for arbitrary Miwa $M(a,b,c,d)$ (Thm.~\ref{thm:o2f-miwa-binom})\\
-Homogeneous nonlinear & $3$ & $3$ & $\mathrm{MMMM}$ (Thm.~\ref{thm:o2f-miwa-sbkp}(i)), $\mathrm{BBBB}$ (Thm.~\ref{thm:o2f-binom}), $\mathrm{SSSS}$ (Thm.~\ref{thm:o2f-miwa-sbkp}(ii))\\
+Contains $S$ & $4{,}085{,}185$ & $1$ & $4{,}085{,}184$ & $1$ & $1{,}104$ & $\mathrm{SSSS}$ (Thm.~\ref{thm:o2f-miwa-sbkp}(ii))\\
+$S$-free, contains $B$ & $1{,}288{,}991$ & $5$ & $1{,}288{,}986$ & $5$ & $666$ & $\mathrm{BBBB}$ + $4$ \textup{MBBB} (Thms.~\ref{thm:o2f-miwa-binom}, \ref{thm:o2f-binom})\\
+$\{A,T,M,E,X\}$, has $M$ & $325{,}089$ & $1$ & $325{,}088$ & $1$ & $368$ & $\mathrm{MMMM}$ (Thm.~\ref{thm:o2f-miwa-sbkp}(i))\\
+$\{A,T,E,X\}$, has $E,X$ & $65{,}280$ & $16$ & $65{,}264$ & $16$ & $224$ & $4$ pure edge + $12$ mixed (Thm.~\ref{thm:o2f-mixed}(i))\\
+Pure affine $\{A,T\}$ & $256$ & $142$ & $114$ & $16$ & $0$ & $20$ $S_4$-orbits (Thm.~\ref{thm:o2f-affine})\\
 \midrule
-\textbf{Total realized census} & $\mathbf{165}$ & $\mathbf{39}$ & \textbf{Unconditional lower bounds over every char.-$0$ field}\\
+\textbf{Total (zero gap)} & $\mathbf{5{,}764{,}801}$ & $\mathbf{165}$ & $\mathbf{5{,}764{,}636}$ & $\mathbf{39}$ & $\mathbf{2{,}362}$ & \textbf{Exact over every char.-$0$ field}\\
 \bottomrule
 \end{tabular}
 \end{table}
 
+\begin{remark}[Failure of class purity in the guarded reducible sector $\mathcal N_{\mathrm g}$]\label{rem:guarded-vertex-caps}
+Restricting Theorem~\ref{thm:o2f-untwisted} to the irreducible full-support
+alphabet $\Sigma$ is structurally essential: class purity fails completely once
+guarded reducible faces from $\mathcal N_{\mathrm g}$~\cite{Josefsson2026} are
+admitted. Specifically, let $\K$ be any infinite field, let $\mathcal S$ be any
+multiaffine eight-face system whose four upper faces are vertex-capped at a
+common constant $t\in\K$,
+\[
+ u_i(f_0,\dots,f_7) = A_i(f_0,\dots,f_6)\,(f_7 - t) \qquad (i=1,2,3,4),
+\]
+and suppose $\mathcal S$ admits at least one eight-slope regular initial datum
+$z\in\K^{11}$. Then $\GA(\mathcal S)$ holds unconditionally: on the nonempty
+Zariski-open locus where the cleared regularity polynomial $G(\mathcal S)$ is
+nonzero, every upper face solves identically to $x_{1234}^{(i)}=t$, so all
+four candidates agree regardless of the lower faces. In particular, pairing
+four vertex-capped upper faces with arbitrary regular lower faces from $\Sigma$
+admits all $7^4=2{,}401$ lower label words (mixing $\mathrm{sBKP}$ freely with
+affine, Miwa, edge-quadric, and binomial facets), and admissibility in
+$\mathcal N_{\mathrm g}$ is governed by ideal-membership guards on the content
+factors $A_i$ rather than by a finite label alphabet.
+\end{remark}
+
 % =====================================================================
 \section{Open problems: three-dimensional Boll classification}\label{sec:programme}
 
-Sections~\ref{sec:o2p-setup}--\ref{sec:o2f} establish the parametric rigidity
-of Schwarzian BKP on its natural invariant subspaces, the exact four-face and
-eight-face Miwa cocycle tori, the smooth-at-diagonal deformation laws across
-$\mathcal N_{\mathrm i}$, the complete $142/256$ pure-affine eight-face and
-two-orientation affine--edge coupling classifications, the eleven-coordinate
-\textup{MBBB} Miwa--binomial family, the complete $275$-support / $18$-orbit
-quartic binomial classification over every commutative group, and realization
-witnesses for all $165$ eight-face and $39$ opposite-equal untwisted label
-patterns together with the arbitrary-parameter paired Miwa--affine obstruction.
-Achieving an exhaustive three-dimensional analogue of Boll's classification of
-asymmetric quad systems~\cite{Boll2011,Boll2012} now centers on four sharply
-delimited open fronts:
+Sections~\ref{sec:o2p-setup}--\ref{sec:o2f-census} establish the parametric
+rigidity of Schwarzian BKP on its natural invariant subspaces, the exact
+four-face and eight-face Miwa cocycle tori, the smooth-at-diagonal deformation
+laws across $\mathcal N_{\mathrm i}$, the complete $142/256$ pure-affine
+eight-face and two-orientation affine--edge coupling classifications, the
+eleven-coordinate \textup{MBBB} Miwa--binomial family, the complete
+$275$-support / $18$-orbit quartic binomial classification over every
+commutative group, and the unconditional arbitrary-parameter exact untwisted
+seven-label census ($165/5{,}764{,}801$ eight-face and $39/2{,}401$
+opposite-equal words over every characteristic-zero field) together with the
+vertex-cap obstruction to class purity in $\mathcal N_{\mathrm g}$. Achieving
+an exhaustive three-dimensional analogue of Boll's classification of asymmetric
+quad systems~\cite{Boll2011,Boll2012} now centers on three sharply delimited
+open fronts:
 
 \begin{enumerate}[label=\textup{(\arabic*)},itemsep=2pt]
-\item \emph{Arbitrary-parameter untwisted necessity (closing the $165/39$ census):}
-Theorems~\ref{thm:o2f-affine}, \ref{thm:o2f-mixed}, and~\ref{thm:o2f-untwisted}
-establish full necessity inside the pure-affine sector ($142/256$), inside the
-single-edge-group affine--edge sector ($12$ mixed words), and for paired Miwa
-opposite six arbitrary affine facets ($64$ excluded words), while proving
-sufficiency for all $165$ eight-face and $39$ opposite-equal words. What
-remains open in the untwisted setting is arbitrary-parameter necessity across
-the four remaining cross-family exclusion classes directly from $\GA$: ruling
-out untwisted mixtures combining \textup{(E1)}~Schwarzian BKP with any distinct
-family, \textup{(E2)}~quartic binomials with affine or edge-quadric facets (or
-unpaired Miwa facets), \textup{(E3)}~Miwa facets with edge-quadric facets or
-unpaired affine/Miwa placements beyond Theorem~\ref{thm:o2f-mixed}(iii), and
-\textup{(E4)}~unpaired or mismatched edge-quadric groups. Establishing
-\textup{(E1)}--\textup{(E4)} uniformly from $\GA$---for instance via a
-divisor/valuation bridge tracking rational-function poles and irreducible
-factors of the cleared upper solves rather than fixed-parameter
-specializations---would upgrade the proved lower bounds $\ge 165$ and $\ge 39$
-of Theorem~\ref{thm:o2f-untwisted} to exact equalities over $\Sigma$; a full
-autonomous-face census should likewise incorporate guarded reducible faces in
-$\mathcal N_{\mathrm g}$.
-\item \emph{Non-autonomous twisted orbits and faces outside $\mathcal N$:}
+\item \emph{Non-autonomous twisted orbits, guarded reducible faces, and faces outside $\mathcal N$:}
 lift the literal untwisted alphabet $\Sigma$ to arbitrary independent face and
 vertex $\mathrm{PGL}_2$ twists---covering non-autonomous twisted orbits beyond
 the $9$-dimensional two-twist $\mathrm{sBKP}^{g_L,g_R}$ family of
 Theorem~\ref{thm:o2f-miwa-sbkp}(ii) and general M\"obius conjugates of affine,
-Miwa, edge-quadric, and binomial facets---and classify systems whose individual
+Miwa, edge-quadric, and binomial facets---characterize guard-dependent
+consistency in the reducible sector $\mathcal N_{\mathrm g}$ beyond
+Remark~\ref{rem:guarded-vertex-caps}, and classify systems whose individual
 faces are not autonomously consistent (like the single-four-cube degree-$\le2$
 $(-,-,-)$ pairing branches of Theorem~\ref{thm:o2p-deg2}(i)), matching Boll's
 asymmetric $H^4$ and $H^6$ systems~\cite{Boll2011,Boll2012}.

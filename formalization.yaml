@@ -10,10 +10,15 @@ project:
     classification, two-orientation affine-edge coupling law (12 mixed + 4 pure-edge
     words), 11-coordinate MBBB mixed Miwa-binomial chart for arbitrary antipodal Miwa
     forms, complete 275-support / 18-orbit quartic binomial classification with
-    K1=K2=K3=K4 over any commutative group, arbitrary-parameter Miwa-affine obstruction,
-    and complete 165/39 untwisted sufficiency witnesses and cardinality lower bounds.
-    Verified across 280 Lean 4.36 library module files (283 .lean files total) using
-    only standard foundational axioms.
+    K1=K2=K3=K4 over any commutative group, the unconditional arbitrary-parameter exact
+    untwisted seven-label census (= 165 of 5,764,801 eight-face words and = 39 of 2,401
+    opposite-equal words over every field of characteristic zero, proved purely
+    algebraically via antipodal duality, rational divisor charts with coincidence slices,
+    abstract-support binomial transmission, Miwa and edge-group purity, and affine
+    rank-five/mixed-label bridges), and the guarded-sector vertex-cap theorem showing
+    failure of class purity in the reducible sector. Verified across 291 Lean 4.36
+    library module files (294 .lean files total) using only standard foundational axioms
+    across Lean 4.36, con-ron, and nanoda.
   license: "Apache-2.0"
   authors:
     - "Kristoffer Josefsson"
@@ -41,7 +46,7 @@ sources:
         role: "author"
     id: "boll3d-cube-systems-2026"
     type: "original-proof"
-    location: "paper/boll3d-cube-systems.tex (Theorems 2.1, 2.3, 2.4, 3.2, 4.1-4.3)"
+    location: "paper/boll3d-cube-systems.tex (Theorems 2.2, 3.1, 3.2, 4.2, 5.2, 5.4, 5.6, 6.2, 6.3; Proposition 6.1; Remark 6.4)"
     relationship: "other"
     note: "Companion manuscript included under paper/."
     license: "Apache-2.0"
@@ -156,6 +161,24 @@ status:
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
       literature_dependencies: []
+    - declaration: "Boll3DChallenge.thm_untwisted_eightFace_exact_census"
+      file: "Challenge.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Boll3DChallenge.thm_untwisted_oppositeEqual_exact_census"
+      file: "Challenge.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Boll3DChallenge.thm_vertex_caps_genericAgreeS"
+      file: "Challenge.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
 
 automation:
   methods:
@@ -172,87 +195,104 @@ automation:
       prompting_notes: "Modular decomposition into O2Param/* and O2Face/* Lean 4.36 module files with algebraic specializations, cocycle factorizations, signed-graph affine-independence proofs, and independent multi-kernel verification."
   spend_usd: "subscription quota"
   notes: >-
-    Zero custom axioms, zero sorry, zero native_decide. Includes 6 newly proved and
-    con-ron-verified O2Face/ modules (3,078 LOC, commit d98c8d6): MiwaBinomialMix,
-    QuarticBinomialOrbits, AffineEightFace, AffEdgeLaw, UntwistedExclusions, and
-    UntwistedCrossExclusions.
+    Zero custom axioms, zero sorry, zero native_decide. Includes the 11 newly proved and
+    3-kernel-verified O2Face/ modules closing Open Problem (1) (8,775 LOC, commit 76c4071):
+    UntwistedPrimitives, AntipodalDuality, UntwistedSBKPPurity, UntwistedSBKPPurityFinish,
+    UntwistedBinomialPurity, UntwistedBinomialPurityFinish, UntwistedBinomialSetsEq,
+    UntwistedBinomialCard, UntwistedMiwaEdgePurity, UntwistedLabelBridges, and
+    UntwistedCensusExact, all verified under Lean 4.36, con-ron (28,982 declarations
+    accepted with --verified), and nanoda_bin (30,375 declarations, 0 typechecker errors).
 
 fidelity:
   divergences: >-
-    All parametric and eight-face theorems in paper/boll3d-cube-systems.pdf are proved
-    unconditionally in IntegrableSystems/Classification/O2Param/* and
-    IntegrableSystems/Classification/O2Face/*, including the 6 newly added con-ron-verified
-    O2Face/ modules (3,078 LOC, commit d98c8d6: MiwaBinomialMix, QuarticBinomialOrbits,
-    AffineEightFace, AffEdgeLaw, UntwistedExclusions, UntwistedCrossExclusions), while
-    Challenge.lean retains the 9 compact Palomar entrypoint theorems. For the 7-label
-    untwisted alphabet, UntwistedCrossExclusions proves complete sufficiency witnesses
-    and cardinality lower bounds (>= 165 eight-face, >= 39 opposite-equal), while
-    arbitrary-parameter untwisted necessity for the remaining cross-family exclusions
-    (E1-E4 from GenericAgreeS via a divisor/valuation bridge) and non-autonomous twisted
-    orbits are explicitly stated as open problems in Section 6 of the manuscript. The
-    four one-line corollaries composing the diagonal specialization bridge with the
-    autonomous O2 classification theorem live in the companion repository
-    kejace/c4-classification to keep this submission lightweight and independent of the
-    autonomous O2 certificate bank. Supplemental exact rational tangent-rank probes
-    explicitly labelled as computational observations in the paper are not formal
-    theorem claims.
+    All parametric and eight-face theorems in Sections 2-6 of paper/boll3d-cube-systems.pdf
+    are proved unconditionally in IntegrableSystems/Classification/O2Param/* and
+    IntegrableSystems/Classification/O2Face/*, and Challenge.lean exposes 12 compact
+    Mathlib-only Palomar entrypoint theorems covering every headline result including
+    the unconditional arbitrary-parameter exact untwisted census (= 165 eight-face words
+    and = 39 opposite-equal words over every characteristic-zero field, Theorem 6.3) and
+    the guarded-sector vertex-cap theorem (Remark 6.4). Non-autonomous twisted orbits
+    beyond the untwisted alphabet, guarded reducible classification beyond Remark 6.4,
+    non-autonomous faces outside N, and global non-SL2 parametric rigidity are explicitly
+    stated as open problems in Section 7 of the manuscript. The four one-line corollaries
+    composing the diagonal specialization bridge with the autonomous O2 classification
+    theorem live in the companion repository kejace/c4-classification to keep this
+    submission lightweight and independent of the autonomous O2 certificate bank.
+    Supplemental exact rational tangent-rank probes explicitly labelled as computational
+    observations in the paper are not formal theorem claims.
 
 review:
   status: "self-assessed"
   reviewers:
     - "Kristoffer Josefsson"
   notes: >-
-    Audited via check-lean-sources.py, validate-formalization.rb, and lake comparator
-    (Lean 4.36 + con-ron + nanoda); the 6 newly added O2Face/ modules (3,078 LOC,
-    commit d98c8d6) are independently verified under Lean 4.36 and con-ron.
+    Audited via check-lean-sources.py, validate-formalization.rb, standalone Mathlib-only
+    Challenge compilation, axiom audit, and independent multi-kernel verification of all
+    12 comparator.json declarations (Lean 4.36 + con-ron 28,982 decls --verified +
+    nanoda_bin 30,375 decls, 0 typechecker errors; commit 76c4071).
 
 alignment:
   namespace: "Boll3DChallenge"
   statements:
-    - source: "Theorem 2.1 (Diagonal specialization bridge)"
+    - source: "Theorem 2.2 (Diagonal specialization bridge)"
       lean: "Boll3DChallenge.thm_diag_specialization_bridge"
       module: "Challenge"
       status: "proved"
       note: "Backed by O2Param.paramPoly_diag_specialization_genericAgree_of_regular."
-    - source: "Theorem 4.1 (Eight-face Miwa cocycle-gauge torus)"
+    - source: "Theorem 5.2(i) (Eight-face Miwa cocycle-gauge torus)"
       lean: "Boll3DChallenge.thm_miwa8_cocycle"
       module: "Challenge"
       status: "proved"
       note: "Backed by O2Face.miwa8FaceSystem_nonzero_iff_cocycle."
-    - source: "Theorem 2.3 (Date-Jimbo-Miwa discrete BKP)"
+    - source: "Theorem 3.1(iii) (Date-Jimbo-Miwa discrete BKP)"
       lean: "Boll3DChallenge.thm_djm_miwa"
       module: "Challenge"
       status: "proved"
       note: "Backed by O2Param.djmMiwa_paramGenericAgreeOn."
-    - source: "Theorem 2.3 (Smooth-at-diagonal non-gauge Miwa rule)"
+    - source: "Theorem 3.1(iii) (Smooth-at-diagonal non-gauge Miwa rule)"
       lean: "Boll3DChallenge.thm_smooth_diag_miwa"
       module: "Challenge"
       status: "proved"
       note: "Backed by O2Param.smoothDiagMiwa_paramGenericAgree."
-    - source: "Theorem 2.4 (Degree <= 2 (-,-,-) parametric rigidity)"
+    - source: "Theorem 3.2(ii) (Degree <= 2 (-,-,-) parametric rigidity)"
       lean: "Boll3DChallenge.thm_deg2_reflNeg_dichotomy"
       module: "Challenge"
       status: "proved"
       note: "Backed by O2Param.deg2ReflNegRule_paramGenericAgree_iff."
-    - source: "Theorem 3.2 (Unconditional sBKP-support polynomial rigidity)"
+    - source: "Theorem 4.2(iii) (Unconditional sBKP-support polynomial rigidity)"
       lean: "Boll3DChallenge.thm_sbkp_support_poly_rigid"
       module: "Challenge"
       status: "proved"
       note: "Backed by O2Param.sbkpSupport_polyParam_rigid."
-    - source: "Theorem 4.2 (Signed-graph rainbow-tree theorem)"
+    - source: "Theorem 5.4(i) (Signed-graph rainbow-tree theorem)"
       lean: "Boll3DChallenge.thm_signed_graph_rainbow_tree"
       module: "Challenge"
       status: "proved"
       note: "Backed by O2Face.SignedGraphW8.connected_card_bound_and_eq_iff."
-    - source: "Theorem 4.3 (Mixed-family Affine + EdgeQuad 3D Boll law)"
+    - source: "Theorem 5.6(i) (Mixed-family Affine + EdgeQuad 3D Boll law)"
       lean: "Boll3DChallenge.thm_mixed_aff_edge"
       module: "Challenge"
       status: "proved"
       note: "Backed by O2Face.mixedAffEdge_genericAgreeS_iff."
-    - source: "Theorem 4.3 (Mixed-family sBKP + Miwa obstruction)"
+    - source: "Theorem 5.6(iii) (Mixed-family sBKP + Miwa AABB obstruction)"
       lean: "Boll3DChallenge.thm_mixed_sbkp_miwa_obstruction"
       module: "Challenge"
       status: "proved"
       note: "Backed by O2Face.not_genericAgreeS_mixed_sbkp_miwa_AABB."
+    - source: "Theorem 6.3(ii) (Exact untwisted eight-face census = 165, via Prop. 6.1 and Thm. 6.2)"
+      lean: "Boll3DChallenge.thm_untwisted_eightFace_exact_census"
+      module: "Challenge"
+      status: "proved"
+      note: "Backed by O2Face.admitsEightFace_card (purely algebraic proof, zero Grobner certificates)."
+    - source: "Theorem 6.3(ii) (Exact untwisted opposite-equal census = 39)"
+      lean: "Boll3DChallenge.thm_untwisted_oppositeEqual_exact_census"
+      module: "Challenge"
+      status: "proved"
+      note: "Backed by O2Face.admitsOppositeEqual_card."
+    - source: "Remark 6.4 (Guarded reducible sector vertex-capped systems)"
+      lean: "Boll3DChallenge.thm_vertex_caps_genericAgreeS"
+      module: "Challenge"
+      status: "proved"
+      note: "Backed by O2Face.genericAgreeS_of_vertex_caps (all 7^4 lower label words admitted)."
 
 acknowledgements: "Built with Lean 4 (v4.36.0), Mathlib, and Palomar Registry tooling."
