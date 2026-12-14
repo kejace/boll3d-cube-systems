@@ -6,8 +6,14 @@ project:
     Pure-Mathlib Lean 4 formalization of parametric four-dimensional consistency,
     Schwarzian BKP rigidity, bilinear Miwa 2-cocycle laws, and non-autonomous eight-face
     three-dimensional cube systems (3D Boll systems) over arbitrary infinite and
-    characteristic-zero fields. Verified across 274 Lean 4.36 module files using only
-    standard foundational axioms.
+    characteristic-zero fields, including the exact 142/256 pure-affine eight-face
+    classification, two-orientation affine-edge coupling law (12 mixed + 4 pure-edge
+    words), 11-coordinate MBBB mixed Miwa-binomial chart for arbitrary antipodal Miwa
+    forms, complete 275-support / 18-orbit quartic binomial classification with
+    K1=K2=K3=K4 over any commutative group, arbitrary-parameter Miwa-affine obstruction,
+    and complete 165/39 untwisted sufficiency witnesses and cardinality lower bounds.
+    Verified across 280 Lean 4.36 library module files (283 .lean files total) using
+    only standard foundational axioms.
   license: "Apache-2.0"
   authors:
     - "Kristoffer Josefsson"
@@ -165,23 +171,40 @@ automation:
         hardware: "Linux x86_64 workstation (40 cores, 250 GB RAM)"
       prompting_notes: "Modular decomposition into O2Param/* and O2Face/* Lean 4.36 module files with algebraic specializations, cocycle factorizations, signed-graph affine-independence proofs, and independent multi-kernel verification."
   spend_usd: "subscription quota"
-  notes: "Zero custom axioms, zero sorry, zero native_decide."
+  notes: >-
+    Zero custom axioms, zero sorry, zero native_decide. Includes 6 newly proved and
+    con-ron-verified O2Face/ modules (3,078 LOC, commit d98c8d6): MiwaBinomialMix,
+    QuarticBinomialOrbits, AffineEightFace, AffEdgeLaw, UntwistedExclusions, and
+    UntwistedCrossExclusions.
 
 fidelity:
   divergences: >-
     All parametric and eight-face theorems in paper/boll3d-cube-systems.pdf are proved
-    unconditionally in Boll3DCubeSystems (O2Param/* and O2Face/*). The four one-line
-    corollaries composing the diagonal specialization bridge with the autonomous O2
-    classification theorem live in the companion repository kejace/c4-classification
-    to keep this submission lightweight and independent of the autonomous O2 certificate
-    bank. Supplemental exact rational tangent-rank probes explicitly labelled as
-    computational observations in the paper are not formal theorem claims.
+    unconditionally in IntegrableSystems/Classification/O2Param/* and
+    IntegrableSystems/Classification/O2Face/*, including the 6 newly added con-ron-verified
+    O2Face/ modules (3,078 LOC, commit d98c8d6: MiwaBinomialMix, QuarticBinomialOrbits,
+    AffineEightFace, AffEdgeLaw, UntwistedExclusions, UntwistedCrossExclusions), while
+    Challenge.lean retains the 9 compact Palomar entrypoint theorems. For the 7-label
+    untwisted alphabet, UntwistedCrossExclusions proves complete sufficiency witnesses
+    and cardinality lower bounds (>= 165 eight-face, >= 39 opposite-equal), while
+    arbitrary-parameter untwisted necessity for the remaining cross-family exclusions
+    (E1-E4 from GenericAgreeS via a divisor/valuation bridge) and non-autonomous twisted
+    orbits are explicitly stated as open problems in Section 6 of the manuscript. The
+    four one-line corollaries composing the diagonal specialization bridge with the
+    autonomous O2 classification theorem live in the companion repository
+    kejace/c4-classification to keep this submission lightweight and independent of the
+    autonomous O2 certificate bank. Supplemental exact rational tangent-rank probes
+    explicitly labelled as computational observations in the paper are not formal
+    theorem claims.
 
 review:
   status: "self-assessed"
   reviewers:
     - "Kristoffer Josefsson"
-  notes: "Audited via check-lean-sources.py, validate-formalization.rb, and lake comparator (Lean 4.36 + con-ron + nanoda)."
+  notes: >-
+    Audited via check-lean-sources.py, validate-formalization.rb, and lake comparator
+    (Lean 4.36 + con-ron + nanoda); the 6 newly added O2Face/ modules (3,078 LOC,
+    commit d98c8d6) are independently verified under Lean 4.36 and con-ron.
 
 alignment:
   namespace: "Boll3DChallenge"

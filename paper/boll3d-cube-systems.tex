@@ -44,7 +44,7 @@
 \title{Parametric rigidity and non-autonomous eight-face\\
 three-dimensional cube systems}
 \author{Kristoffer Josefsson}
-\date{Working draft, 9 December 2026\\ {\small commit \gitrev}}
+\date{Working draft, 14 December 2026\\ {\small commit \gitrev}}
 
 \begin{document}
 \maketitle
@@ -73,11 +73,17 @@ probes. Finally, placing eight independent equations on the facets of
 $\{0,1\}^4$, we classify the $10$-dimensional eight-face Miwa cocycle-gauge
 torus, construct a $9$-dimensional $\mathrm{PGL}_2^3$ two-twist eight-face
 $\mathrm{sBKP}$ family contrasted with unconditional projective rigidity of
-single-twist $\mathrm{sBKP}^\gamma$, exhibit mixed affine and edge-quadric
-four-cube systems alongside five mixed-family obstructions, and determine the
-$5$-dimensional eight-face and mixed-support quartic binomial laws. All
-theorems in this draft have been formally verified in Lean~4 using only the
-standard foundational axioms.
+single-twist $\mathrm{sBKP}^\gamma$, characterize the $142/256$ pure-affine
+eight-face ($16/16$ opposite-equal) systems and the exact two-orientation
+affine--edge-quadric coupling law ($12$ mixed and $4$ pure-edge patterns),
+construct an eleven-coordinate mixed Miwa--binomial family for arbitrary
+antipodal Miwa forms alongside an arbitrary-parameter Miwa--affine obstruction,
+classify all $275$ admissible quartic binomial supports into $18$
+hyperoctahedral orbits with exact cocycle law $K_1=K_2=K_3=K_4$ over every
+commutative group, and establish complete realization witnesses ($165$
+eight-face and $39$ opposite-equal lower bounds) across the seven-label
+untwisted alphabet. All theorems in this draft have been formally verified in
+Lean~4 using only the standard foundational axioms.
 \end{abstract}
 
 % =====================================================================
@@ -191,8 +197,8 @@ All theorems, propositions, and lemmas in Sections~\ref{sec:o2p-setup}--\ref{sec
 have been formally verified in Lean~4 using only the standard foundational axioms
 (propositional extensionality, classical choice, and quotient soundness), with
 no unproved placeholders and no trusted external evaluation. A few supplemental
-exact rational and finite-field computations (tangent-dimension probes, exact
-rational rank checks, and symbolic binomial support enumerations) are clearly
+exact rational and finite-field computations (tangent-dimension probes and exact
+rational rank checks) are clearly
 identified in the text as computational observations rather than theorems.
 
 % =====================================================================
@@ -749,48 +755,242 @@ swaps propagates that projective equality across a $7$-edge spanning tree of all
 eight facets of $\{0,1\}^4$.
 \end{proof}
 
-Mixing distinct irreducible families on different faces of $\{0,1\}^4$ produces
-genuine mixed-family $3\mathrm{D}$ Boll systems
-(analogous to~\cite{Boll2011,Boll2012}), sharply delimited by five obstruction
-theorems:
+\subsection*{Pure-affine eight-face systems}
 
-\begin{theorem}[Mixed-family $3\mathrm{D}$ Boll systems, edge/affine laws, and obstructions]\label{thm:o2f-mixed}
+On all eight facets $(n,b)\in\{1,2,3,4\}\times\{0,1\}$ of $\{0,1\}^4$, assign
+normalized rank-one affine equations $A(1,p,q,r,c)=\ell_{p,q,r}+c$ with nonzero
+direction weights, where each facet is either homogeneous ($A$, with $c=0$) or
+essential ($T$, with $c=1$ and vanishing row sum $(1+p)(1+q)(1+r)=0$). Recording
+the lower and upper labels along each of the four increasing facet normals gives
+a word $w\in\{AA,AT,TA,TT\}^4$ (encoding the $4^4=256$ eight-face patterns,
+$2^4=16$ opposite-equal patterns in $\{AA,TT\}^4$, and $35$ sorted direction
+multisets). Two sharp exclusions govern compatibility:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item \emph{Exclusion~\textup{1}:} $w$ contains at least one $AA$, at least one
+  mixed pair ($AT$ or $TA$), and no $TT$.
+\item \emph{Exclusion~\textup{2}:} $w$ contains at least one $TA$, no $AT$, and
+  is not $(TA,TA,TA,TA)$.
+\end{itemize}
+
+\begin{theorem}[Pure-affine eight-face classification]\label{thm:o2f-affine}
 Let $\K$ be a field.
 \begin{enumerate}[label=\textup{(\roman*)},itemsep=1pt]
-\item \textbf{Mixed affine and edge-quadric systems:} over any
-infinite field, for nonzero parameters, the four-face \textup{AABB} system
-placing $A(1,p_1,q_1,r_1,0)$ and $A(1,p_2,q_2,r_2,0)$ on faces $1,2$ alongside
-$E(1,b_3,0)$ and $E(1,b_4,0)$ on faces $3,4$ satisfies $\GA$ iff $p_2=p_1$,
-$q_2=q_1$, and $b_3=b_4=r_1$; at $q_1=r_1=-1$
-(with $p_2=p_1$, $q_2=-1$, and $r_2\in\K^\times$ free), faces $3,4$ also admit
-the exceptional edge quadric $E(1,-1,d)$ for arbitrary $d\in\K$.
+\item \textbf{Column-space support obstruction:} let $A$ be an $8\times 16$
+matrix over $\K$ (indexed by facets and vertices of $\{0,1\}^4$) with full facet
+support ($A_{f,v}\ne0\iff v_n=b$ for $f=(n,b)$) and row rank $5$. Then no
+nonzero vector in the column space of $A$ is supported on a subset of facets
+having at most one facet per normal and avoiding at least one normal direction.
+\item \textbf{Exact $142/256$ characterization:} over $\Q$, a word
+$w\in\{AA,AT,TA,TT\}^4$ admits a normalized rank-five pure-affine system with
+consistent augmented column $Ay=c_w$ (both linear and augmented matrices of row
+rank $5$) if and only if $w$ avoids Exclusions~\textup{1} and~\textup{2}. Every
+such permitted word is realized by transporting one of $20$ explicit integer
+direction-weight witnesses (one for each permitted sorted multiset out of $35$)
+by the axis-sorting permutation in $S_4$; every resulting eight-face system
+satisfies $\GA$ over $\Q$ (and hence over every field of characteristic zero).
+\item \textbf{Exact census:} precisely $142$ of the $256$ eight-face words, all
+$16$ of the $16$ opposite-equal words in $\{AA,TT\}^4$, and $20$ of the $35$
+$S_4$-orbits are permitted and realized.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof of~\textup{(i)} and necessity in~\textup{(ii)}]
+For~\textup{(i)}, let $S$ be a set of facets containing at most one facet per
+normal direction and avoiding some normal $k\in\{1,2,3,4\}$, and suppose
+$(Ay)_f=0$ for every $f\notin S$. Define a vertex $v\in\{0,1\}^4$ by setting
+$v_i=1$ if $(i,0)\in S$ and $v_i=0$ otherwise; since $S$ never contains both
+$(i,0)$ and $(i,1)$, none of the four facets $(i,v_i)$ incident to $v$ lies in
+$S$, nor does the opposite facet $(k,1-v_k)$ along the absent normal $k$. Let
+$\bar v$ be the antipodal vertex of $v$. Evaluating a linear combination
+$\sum_{i=1}^4 c_i A_{(i,v_i)}+c_0 A_{(k,1-v_k)}=0$ at $\bar v$ kills all four
+incident rows and leaves $c_0 A_{(k,1-v_k),\bar v}=0$, forcing $c_0=0$; next,
+evaluating at the neighbor of $\bar v$ differing in coordinate $i$ isolates
+$c_i A_{(i,v_i),x}=0$, forcing $c_i=0$. Thus these five rows are linearly
+independent and therefore span the $5$-dimensional row space of $A$. Because
+$(Ay)_f=0$ on all five spanning rows, $(Ay)_f=0$ holds on all eight facets.
+
+For necessity in~\textup{(ii)}, suppose $Ay=c_w$ for a normalized rank-five
+system with constant vector $c_w$. If $w$ satisfies Exclusion~\textup{1}, then
+$c_w$ is nonzero yet vanishes on some pair $(k,0),(k,1)$ (an $AA$ normal) and
+never takes the value $1$ on both facets of any normal (no $TT$), contradicting
+part~\textup{(i)}. If $w$ satisfies Exclusion~\textup{2}, shift $y$ by the
+origin basis vector $e_\emptyset$ to form $z=y-e_\emptyset$. Since the normalized
+row satisfies $A_{(i,b),\emptyset}=1-b$, the shifted vector
+$Az=c_w-(1-b)_{(i,b)}$ has entries $(0,0)$ on every $TA$ normal (supplying an
+absent normal), $(-1,0)$ on $AA$, and $(0,1)$ on $TT$, with no $AT$ normal
+present; because $w\ne(TA,TA,TA,TA)$, $Az$ is nonzero yet supported on at most
+one facet per normal, again contradicting part~\textup{(i)}.
+\end{proof}
+
+\subsection*{Mixed-family coupling laws, obstructions, and the Miwa--binomial chart}
+
+Mixing distinct irreducible families on different facets of $\{0,1\}^4$ produces
+genuinely non-autonomous mixed-family $3\mathrm{D}$ Boll systems
+(analogous to~\cite{Boll2011,Boll2012}), governed by exact parameter coupling
+laws and sharp obstructions:
+
+\begin{theorem}[Affine--edge coupling, four-face laws, and mixed-family obstructions]\label{thm:o2f-mixed}
+Let $\K$ be a field.
+\begin{enumerate}[label=\textup{(\roman*)},itemsep=1pt]
+\item \textbf{Exact two-orientation affine--edge-quadric coupling law:}
+couple four independently parameterized full-support affine facets
+$(j_0,i_0,i_1,j_1)$ to one common edge-quadric group $E(1,b,d)$ ($b\ne0$) on
+the remaining four facets, either with edge normals $\{1,2\}$ (middle axis $3$;
+affine facets $A(1,p,q,r,c)$ on normals $\{3,4\}$) or in the reversed
+orientation $\rho:1\leftrightarrow4,\,2\leftrightarrow3$ with edge normals
+$\{3,4\}$ (middle axis $2$; reversed affine triples on normals $\{1,2\}$).
+Over any field $\K$, shared weights $(P,Q,b)$ on the $j$-pair and $(P,Q,w)$ on
+the $i$-pair ($P,Q,b,w\ne0$) with constants $(c_0,c_1,e_0,e_1)$ satisfy $\GA$
+whenever
+\begin{equation}\label{eq:aff-edge-coupling}
+ c_0 = d(1+P)(1+Q),\qquad c_1 = c_0,\qquad e_0 + b e_1 = (1+w)\,c_0,
+\end{equation}
+which is also necessary on the shared-weight stratum over every infinite field.
+In characteristic zero, without assuming any weight equality among the four
+affine facets, $\GA$ holds if and only if all common direction weights coincide
+($j_0.r=j_1.r=b$, $i_1.r=i_0.r$, and all four $(p,q)$ pairs agree) and
+\eqref{eq:aff-edge-coupling} holds. Restricting to normalized labels
+$\{A,T,E,X\}$ over $\Q$ (where $E$ has $d=0$, $X$ has $b=-1,d=1$, $A$ has $c=0$,
+and $T$ has $c=1$ with $(1+p)(1+q)(1+r)=0$), essentiality forces opposite affine
+labels to coincide, yielding exact necessity and sufficiency for precisely $12$
+mixed opposite-equal words---the six patterns
+$\mathrm{EEAA},\mathrm{EETA},\mathrm{XXAA},\mathrm{XXTA},\mathrm{XXAT},
+\mathrm{XXTT}$ (normals $1,2,3,4$) and their six $\rho$-reversals
+$\mathrm{AAEE},\mathrm{ATEE},\mathrm{AAXX},\mathrm{ATXX},\mathrm{TAXX},
+\mathrm{TTXX}$---together with the $4$ pure-edge words
+$\mathrm{EEEE},\mathrm{EEXX},\mathrm{XXEE},\mathrm{XXXX}$ (each realized at
+$b=-1$).
 \item \textbf{Four-face edge and affine laws:} over any infinite field,
 four-face $E(1,b_\ell,0)$ ($b_\ell\ne0$) agrees iff $b_2=b_1$ and $b_4=b_3$
 (with independent shifts $c_1,c_3$ at $b=-1$), while $A(1,w_i,w_j,w_k,0)$
 agrees for arbitrary nonzero directional weights $w_1,\dots,w_4$.
-\item \textbf{Mixed-family obstructions ($\mathrm{char}\,\K=0$):} none of the
-five four-face mixtures $\mathrm{sBKP}+M_{1,1}$ (\textup{AAAB} or \textup{AABB}),
+\item \textbf{Arbitrary-parameter Miwa--affine and cross-family obstructions:}
+over any infinite field $\K$, no eight-face system placing two opposite Miwa
+facets $M_{a_L,b_L}$ and $M_{a_U,b_U}$ ($a_L,a_U,b_U\ne0$) along direction~$4$
+together with six completely independent full-support affine facets (arbitrary
+nonzero weights and unrestricted constants, thus excluding all $2^6=64$ choices
+of $\{A,T\}^6$ simultaneously) satisfies $\GA$. Moreover, in characteristic
+zero, none of the five fixed-parameter four-face mixtures
+$\mathrm{sBKP}+M_{1,1}$ (\textup{AAAB} or \textup{AABB}),
 $M_{1,1}+E(1,1,0)$ (\textup{AABB}), $\mathrm{sBKP}+A(1,1,1,1,0)$
 (\textup{AABB}), or $\mathrm{sBKP}+B_{1237}(1)$ (\textup{AABB}) satisfies
 $\GA$.
 \end{enumerate}
 \end{theorem}
 
-Finally, quartic binomials admit both exact eight-face multiplicative cocycles
-and mixed-support four-face systems:
+\begin{proof}[Proof of the arbitrary-parameter Miwa--affine obstruction]
+Consider the two-parameter initial slice
+$x_\emptyset=x_4=1$, $x_{23}=s$, $x_{14}=t$, with all remaining seven initial
+coordinates set to~$0$. Every lower and upper affine slope is a nonzero product
+of direction weights, and the two Miwa slopes evaluate to $a_L x_\emptyset=a_L$
+and $a_U x_4=a_U$, so the slice is eight-slope regular for all $s,t\in\K$. Over
+an infinite field, $\GA$ forces the residual
+$R(s,t):=x_{1234}^{(1)}(s,t)-x_{1234}^{(4)}(s,t)$ to vanish identically for all
+$s,t\in\K$. Direct evaluation of the four rational solves shows that the mixed
+second finite difference satisfies
+\[
+ R(1,1) - R(1,0) - R(0,1) + R(0,0) = -\frac{b_U}{a_U\, r_{L,2}},
+\]
+where $r_{L,2}\ne0$ is the third direction weight on the lower $(234)$ affine
+facet. Since $b_U,a_U,r_{L,2}\ne0$, this contradicts $R\equiv0$.
+\end{proof}
 
-\begin{theorem}[Eight-face and mixed-support quartic binomial systems]\label{thm:o2f-binom}
-Let $\K$ be an infinite field.
+By contrast, pairing an arbitrary antipodal bilinear Miwa form with six
+transverse parity quartic binomials yields a completely unobstructed
+eleven-coordinate chart over every field:
+
+\begin{theorem}[Eleven-coordinate mixed Miwa--binomial family]\label{thm:o2f-miwa-binom}
+Let $\K$ be any field and let $a,b,c,d\in\K$ be arbitrary coefficients with
+$a\ne0$ (no relation among $a,b,c,d$ and no characteristic restriction). Place
+the arbitrary antipodal bilinear form
+\[
+ M(a,b,c,d) = a X_0 X_7 + b X_1 X_6 + c X_2 X_5 + d X_3 X_4
+\]
+on the two opposite facets normal to direction~$4$ (lower face $(123)$ and
+upper face $\{x_4=1\}$) and the parity quartic binomial $B_{1237}(1)$ on the
+remaining six facets (pattern \textup{MBBB}). Then this opposite-equal system
+satisfies $\GA$ on the principal open eleven-coordinate chart where all eleven
+initial coordinates are nonzero, and all four upper solves coincide with the
+closed formula
+\[
+ x_{1234} = x_{123}\,\frac{x_\emptyset^2\,x_{14}x_{24}x_{34}}{x_1 x_2 x_3 x_4^2},
+\]
+where $x_{123}$ is solved from $M(a,b,c,d)$ on the lower $(123)$ facet.
+\end{theorem}
+
+\begin{proof}
+Let $x=(x_0,\dots,x_7)$ and $y=(y_0,\dots,y_7)$ denote the completed bottom
+($x_4=0$) and top ($x_4=1$) three-cube layers, and set $t_v:=y_v/x_v$ on the
+nonzero chart. Each of the six transverse $B_{1237}(1)$ equations is equivalent
+to one of the six square-minor identities
+$t_0 t_4=t_1 t_2$, $t_0 t_5=t_1 t_3$, $t_0 t_6=t_2 t_3$, $t_3 t_7=t_5 t_6$,
+$t_2 t_7=t_4 t_6$, $t_1 t_7=t_4 t_5$. Whenever $t_0,t_1\ne0$, these six
+identities hold (with no root extractions) if and only if $t$ is the unique
+rank-one multiplicative gauge extension
+\[
+ t = \Bigl(s,p,q,r,\;\frac{pq}{s},\;\frac{pr}{s},\;\frac{qr}{s},\;\frac{pqr}{s^2}\Bigr)
+ \qquad (s=t_0,\;p=t_1,\;q=t_2,\;r=t_3).
+\]
+In particular, all four antipodal ratio products coincide:
+$t_1 t_6 = t_2 t_5 = t_3 t_4 = t_0 t_7 = pqr/s$. Consequently, every antipodal
+bilinear form transforms homogeneously as
+$M(a,b,c,d)(t\cdot x) = (t_0 t_7)\,M(a,b,c,d)(x)$, so vanishing of $M(a,b,c,d)$
+on the bottom layer forces its vanishing on the top layer with the closed top
+formula above, matching all four rational solves identically.
+\end{proof}
+
+\subsection*{Complete quartic binomial orbit and cocycle classification}
+
+Quartic binomials admit a complete support, orbit, and cocycle classification
+valid over every commutative group (hence over $\K^\times$ for every field $\K$,
+including finite fields, without square roots):
+
+\begin{theorem}[Eight-face and complete mixed-support quartic binomial classification]\label{thm:o2f-binom}
+\leavevmode
 \begin{enumerate}[label=\textup{(\roman*)},itemsep=1pt]
-\item For each of the seven agreeing $4$-sets $A$ of
-Section~\ref{sec:setting} and nonzero $\kappa_L,\kappa_U:\{1,2,3,4\}\to\K^\times$,
-the eight-face same-support system placing $B_A(\kappa_L(\ell))$ on lower
-face $\ell$ and $B_A(\kappa_U(m))$ on upper face $m$ satisfies $\GA$ iff an
-explicit three-equation multiplicative cocycle holds, cutting out a
-$5$-dimensional torus.
-\item For nonzero $\kappa:\{1,2,3,4\}\to\K^\times$, representative
-mixed-support four-face laws (among $268$ consistent support tuples out of
-$7^4=2401$, as observed by exact symbolic enumeration) hold unconditionally:
+\item \textbf{Eight-face same-support cocycle torus:} over any infinite field
+$\K$, for each of the seven agreeing $4$-sets $A$ of Section~\ref{sec:setting}
+and nonzero $\kappa_L,\kappa_U:\{1,2,3,4\}\to\K^\times$, the eight-face
+same-support system placing $B_A(\kappa_L(\ell))$ on lower face $\ell$ and
+$B_A(\kappa_U(m))$ on upper face $m$ satisfies $\GA$ iff an explicit
+three-equation multiplicative cocycle holds, cutting out a $5$-dimensional
+torus.
+\item \textbf{Complete $275$-support census and $18$-orbit classification:}
+out of all $7^4=2401$ ordered $4$-tuples $w=(A_1,A_2,A_3,A_4)$ of agreeing
+quartic binomial supports, $w$ is admissible if and only if its four lifted
+dual Walsh edges (one per direction of $\{0,1\}^4$) form a $4$-edge rainbow
+tree on $5$ distinct vertices (cf.\ Theorem~\ref{thm:o2f-w8-sbkp}(i)). Precisely
+$275$ words are admissible---the $7$ constant words and $268$ mixed-support
+words. Under the hyperoctahedral cube group $B_4=(\mathbb Z/2)^4\rtimes S_4$,
+reflections fix every support word (inverting parameters on facets of odd Walsh
+intersection) while direction permutations $S_4$ partition the $275$ admissible
+words into exactly $18$ disjoint orbits of sizes
+\[
+ 12,\ 4,\ 12,\ 12,\ 24,\ 24,\ 24,\ 24,\ 12,\ 12,\ 24,\ 24,\ 6,\ 12,\ 24,\ 12,\ 12,\ 1,
+\]
+comprising $17$ mixed-containing orbits (whose mixed intersections have sizes
+$10$, $4$, $11$, $12$, $24$, $24$, $24$, $24$, $12$, $12$, $24$, $24$, $6$,
+$12$, $24$, $10$, $11$) and the singleton constant parity orbit
+$(B_{1237},B_{1237},B_{1237},B_{1237})$.
+\item \textbf{Universal Laurent cocycle and squared-parameter laws:}
+let $G$ be any commutative group (in particular $G=\K^\times$ for any field
+$\K$). For every admissible word $w$ and independent lower and upper parameters
+$\kappa_L,\kappa_U:\{1,2,3,4\}\to G$, all four upper Laurent solves share the
+same $11$-variable monomial exponent vector, so pointwise four-cube agreement on
+$G^{11}$ holds if and only if the four group-valued cocycles agree:
+\begin{equation}\label{eq:binom-cocycle}
+ K_1 = K_2 = K_3 = K_4, \qquad
+ K_i := \kappa_{U,i}\prod_{j\ne i} \kappa_{L,j}^{-e_i(v_j)},
+\end{equation}
+where $e_i(v_j)\in\{\pm1\}$ is the signed Walsh exponent of the omitted lower
+output $v_j$ on upper face $i$. In the opposite-equal specialization
+$\kappa_L=\kappa_U=\kappa$, each $K_i$ factors as
+$(\prod_{j=1}^4 \kappa_j)/\prod_{j\ne i,\,e_i(v_j)=1}\kappa_j^2$, reducing
+\eqref{eq:binom-cocycle} to exact squared-parameter laws in $u_j=\kappa_j^2$ on
+all $18$ orbit representatives (from unconstrained $u\in G^4$ on $(B_{1237})^4$,
+to codimension-$1$ laws such as $u_2=u_4$ or $u_4=1$, to codimension-$2$ laws
+such as $u_1=1\wedge u_2=u_4$, $u_1=u_4=1$, $u_1=u_2=u_3$, and
+$u_1=u_2\wedge u_3=u_4$). In particular, over any infinite field,
 $(B_{0167},B_{0167},B_{1237},B_{1237})$ agrees iff $\kappa_4^2=1$;
 $(B_{0167},B_{0167},B_{2467},B_{2467})$ agrees iff $\kappa_1^2=1$ and
 $\kappa_3^2=\kappa_4^2$; and $(B_{0167},B_{0167},B_{2467},B_{0257})$ agrees
@@ -798,32 +998,118 @@ iff $\kappa_1^2=1$ and $\kappa_2^2=\kappa_4^2$.
 \end{enumerate}
 \end{theorem}
 
+\subsection*{Untwisted seven-label census and realization lower bounds}
+
+To organize the mixed-family landscape across all seven irreducible autonomous
+families of Section~\ref{sec:setting} with fixed untwisted incidence, introduce
+the seven-letter normal-form alphabet
+\[
+ \Sigma = \{A,\,T,\,M,\,E,\,X,\,B,\,S\},
+\]
+standing respectively for homogeneous affine $A(1,p,q,r,0)$, essential affine
+$A(1,p,q,r,1)$ with $(1+p)(1+q)(1+r)=0$, Miwa $M_{a,b}$ ($ab\ne0$), generic edge
+quadric $E(1,b,0)$ ($b\ne0$), exceptional edge quadric $E(1,-1,1)$, agreeing
+quartic binomial $B_A(\kappa)$ ($\kappa\ne0$), and untwisted Schwarzian BKP
+$\mathrm{sBKP}$. An \emph{eight-face label word} $w\in(\Sigma\times\Sigma)^4$
+specifies lower and upper labels along the four increasing facet normals; an
+\emph{opposite-equal label word} $w\in\Sigma^4$ repeats the same label (and,
+semantically, the same polynomial) on opposite facets.
+
+\begin{theorem}[Untwisted seven-label census and realization lower bounds]\label{thm:o2f-untwisted}
+\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)},itemsep=1pt]
+\item \textbf{Exact disjoint census ($165$ eight-face / $39$ opposite-equal):}
+the five classes of literal untwisted label words listed in
+Table~\ref{tab:o2f-untwisted-census}---namely the $142$ permitted pure-affine
+words ($16$ opposite-equal), the $4$ pure-edge words, the $12$ mixed
+affine--edge words, the $4$ paired Miwa--binomial (\textup{MBBB}) placements,
+and the $3$ homogeneous nonlinear words
+(\textup{MMMM}, \textup{BBBB}, \textup{SSSS})---are pairwise disjoint, giving
+exact cardinalities $165$ (eight-face) and $39$ (opposite-equal).
+\item \textbf{Complete sufficiency and semantic cardinality lower bounds:}
+over every field $\K$ of characteristic zero, each of the $165$ eight-face
+census words admits a correctly labelled eight-face system satisfying $\GA$,
+and each of the $39$ opposite-equal census words admits a correctly labelled
+opposite-equal system (with identical polynomials on opposite facets)
+satisfying $\GA$. Consequently, the numbers of semantically realizable
+untwisted label patterns satisfy the unconditional lower bounds
+\begin{align*}
+ \#\{\text{realizable eight-face words in }(\Sigma\times\Sigma)^4\} &\ge 165,\\
+ \#\{\text{realizable opposite-equal words in }\Sigma^4\} &\ge 39.
+\end{align*}
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{5.5pt}
+\caption{Exact census of realized literal untwisted label patterns over the
+seven-family alphabet $\Sigma=\{A,T,M,E,X,B,S\}$
+(Theorem~\ref{thm:o2f-untwisted}). All $165$ eight-face and $39$ opposite-equal
+words are realized over every field of characteristic zero.}
+\label{tab:o2f-untwisted-census}
+\begin{tabular}{@{}L{4.2cm}ccL{7.6cm}@{}}
+\toprule
+Untwisted label class & 8-face & Opp.-eq. & Realization and exact parameter law\\
+\midrule
+Permitted pure-affine ($\{A,T\}$) & $142$ & $16$ & $S_4$-transport of $20$ integer witnesses (Thm.~\ref{thm:o2f-affine})\\
+Pure edge-quadric ($\{E,X\}$) & $4$ & $4$ & $\mathrm{EEEE},\mathrm{EEXX},\mathrm{XXEE},\mathrm{XXXX}$ at $b=-1$ (Thm.~\ref{thm:o2f-mixed}(i))\\
+Mixed affine--edge ($\{A,T,E,X\}$) & $12$ & $12$ & $6$ words + $6$ $\rho$-reversals; coupling~\eqref{eq:aff-edge-coupling} (Thm.~\ref{thm:o2f-mixed}(i))\\
+Paired Miwa--binomial (\textup{MBBB}) & $4$ & $4$ & $11$-coordinate chart for arbitrary Miwa $M(a,b,c,d)$ (Thm.~\ref{thm:o2f-miwa-binom})\\
+Homogeneous nonlinear & $3$ & $3$ & $\mathrm{MMMM}$ (Thm.~\ref{thm:o2f-miwa-sbkp}(i)), $\mathrm{BBBB}$ (Thm.~\ref{thm:o2f-binom}), $\mathrm{SSSS}$ (Thm.~\ref{thm:o2f-miwa-sbkp}(ii))\\
+\midrule
+\textbf{Total realized census} & $\mathbf{165}$ & $\mathbf{39}$ & \textbf{Unconditional lower bounds over every char.-$0$ field}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
 % =====================================================================
 \section{Open problems: three-dimensional Boll classification}\label{sec:programme}
 
 Sections~\ref{sec:o2p-setup}--\ref{sec:o2f} establish the parametric rigidity
 of Schwarzian BKP on its natural invariant subspaces, the exact four-face and
 eight-face Miwa cocycle tori, the smooth-at-diagonal deformation laws across
-$\mathcal N_{\mathrm i}$, and the first genuinely mixed-family $3\mathrm{D}$
-Boll systems. Achieving an exhaustive three-dimensional analogue of Boll's
-classification of asymmetric quad systems~\cite{Boll2011,Boll2012} requires
-resolving four concrete open fronts:
+$\mathcal N_{\mathrm i}$, the complete $142/256$ pure-affine eight-face and
+two-orientation affine--edge coupling classifications, the eleven-coordinate
+\textup{MBBB} Miwa--binomial family, the complete $275$-support / $18$-orbit
+quartic binomial classification over every commutative group, and realization
+witnesses for all $165$ eight-face and $39$ opposite-equal untwisted label
+patterns together with the arbitrary-parameter paired Miwa--affine obstruction.
+Achieving an exhaustive three-dimensional analogue of Boll's classification of
+asymmetric quad systems~\cite{Boll2011,Boll2012} now centers on four sharply
+delimited open fronts:
 
 \begin{enumerate}[label=\textup{(\arabic*)},itemsep=2pt]
-\item \emph{Exhaustive mixed-family classification across autonomous faces:}
-complete the classification of all four-face and eight-face mixtures drawn from
-$\mathcal N_{\mathrm i}\cup\mathcal N_{\mathrm g}$ (including arbitrary M\"obius
-conjugates, non-autonomous combinations of affine, edge-quadric, binomial, and
-guarded faces, and all $268$ consistent quartic binomial support tuples).
-\item \emph{Systems with non-autonomously consistent faces:}
-in two dimensions, Boll's asymmetric $H^4$ and $H^6$ systems assemble quad
-equations that are not individually $3\mathrm{D}$-consistent on an autonomous
-cube~\cite{Boll2011,Boll2012}. Theorem~\ref{thm:o2p-deg2}(i) already exhibits a
-three-dimensional instance---single-four-cube degree-$\le2$ $(-,-,-)$ pairing
-branches that fail autonomous consistency---and Theorem~\ref{thm:o2f-miwa-sbkp}(ii)
-uses two-twist faces $\mathrm{sBKP}^{g_L,g_R}$ with $g_L\ne g_R^{-1}$. A full
-eight-face classification must capture arbitrary non-autonomous face tuples
-whose individual faces lie outside $\mathcal N$.
+\item \emph{Arbitrary-parameter untwisted necessity (closing the $165/39$ census):}
+Theorems~\ref{thm:o2f-affine}, \ref{thm:o2f-mixed}, and~\ref{thm:o2f-untwisted}
+establish full necessity inside the pure-affine sector ($142/256$), inside the
+single-edge-group affine--edge sector ($12$ mixed words), and for paired Miwa
+opposite six arbitrary affine facets ($64$ excluded words), while proving
+sufficiency for all $165$ eight-face and $39$ opposite-equal words. What
+remains open in the untwisted setting is arbitrary-parameter necessity across
+the four remaining cross-family exclusion classes directly from $\GA$: ruling
+out untwisted mixtures combining \textup{(E1)}~Schwarzian BKP with any distinct
+family, \textup{(E2)}~quartic binomials with affine or edge-quadric facets (or
+unpaired Miwa facets), \textup{(E3)}~Miwa facets with edge-quadric facets or
+unpaired affine/Miwa placements beyond Theorem~\ref{thm:o2f-mixed}(iii), and
+\textup{(E4)}~unpaired or mismatched edge-quadric groups. Establishing
+\textup{(E1)}--\textup{(E4)} uniformly from $\GA$---for instance via a
+divisor/valuation bridge tracking rational-function poles and irreducible
+factors of the cleared upper solves rather than fixed-parameter
+specializations---would upgrade the proved lower bounds $\ge 165$ and $\ge 39$
+of Theorem~\ref{thm:o2f-untwisted} to exact equalities over $\Sigma$; a full
+autonomous-face census should likewise incorporate guarded reducible faces in
+$\mathcal N_{\mathrm g}$.
+\item \emph{Non-autonomous twisted orbits and faces outside $\mathcal N$:}
+lift the literal untwisted alphabet $\Sigma$ to arbitrary independent face and
+vertex $\mathrm{PGL}_2$ twists---covering non-autonomous twisted orbits beyond
+the $9$-dimensional two-twist $\mathrm{sBKP}^{g_L,g_R}$ family of
+Theorem~\ref{thm:o2f-miwa-sbkp}(ii) and general M\"obius conjugates of affine,
+Miwa, edge-quadric, and binomial facets---and classify systems whose individual
+faces are not autonomously consistent (like the single-four-cube degree-$\le2$
+$(-,-,-)$ pairing branches of Theorem~\ref{thm:o2p-deg2}(i)), matching Boll's
+asymmetric $H^4$ and $H^6$ systems~\cite{Boll2011,Boll2012}.
 \item \emph{Global parametric rigidity and singular-at-diagonal families:}
 upgrade the infinitesimal tangent-rank rigidity of $\mathrm{sBKP}$ in the full
 ambient space $(\mathbb A^{256})^4$ (Section~\ref{sec:o2p-rigidity}) to a
@@ -832,10 +1118,11 @@ assumptions, and determine whether any nonlinear singular-at-diagonal
 parametric families exist outside the bilinear Miwa cocycle
 (Theorem~\ref{thm:o2p-miwa}) and its M\"obius gauges.
 \item \emph{Non-autonomous equivalence and integrability structures:}
-classify the canonical eight-face normal forms modulo independent vertex
-M\"obius transformations on $\{0,1\}^4$, determine which mixed-family and
-non-autonomous systems extend consistently to $\mathbb Z^4$, and identify their
-discrete Lax representations and B\"acklund transformations.
+classify canonical eight-face normal forms modulo independent vertex
+M\"obius transformations $\mathrm{PGL}_2(\K)^{16}$ on $\{0,1\}^4$, determine
+which mixed-family and non-autonomous systems extend consistently to
+$\mathbb Z^4$, and identify their discrete Lax representations and B\"acklund
+transformations.
 \end{enumerate}
 
 % =====================================================================
