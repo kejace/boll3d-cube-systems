@@ -29,6 +29,9 @@ Self-contained Mathlib-only problem statements for the main theorems of
 8. `thm_mixed_aff_edge` — Exact 4-parameter mixed-family `(Affine + EdgeQuad)` 3D Boll
    four-cube consistency law.
 9. `thm_mixed_sbkp_miwa_obstruction` — Mixed-family `(sBKP + Miwa)` `AABB` obstruction.
+10. `thm_untwisted_eightFace_exact_census` — Exact untwisted census of 165 words.
+11. `thm_untwisted_oppositeEqual_exact_census` — Exact opposite-equal census of 39 words.
+12. `thm_vertex_caps_genericAgreeS` — Guarded-sector vertex-cap remark.
 -/
 
 @[expose] public section
@@ -246,7 +249,156 @@ def mixedAffEdgeSystem (p₀ q₀ r₀ p₁ q₁ r₁ b₂ b₃ : K) : FaceSyste
 
 end Families
 
+/-! ## Literal untwisted normal forms and semantic admission -/
+
+/-- The seven literal normal-form labels. -/
+inductive FaceLabel where
+  | A | T | M | E | X | B | S
+  deriving DecidableEq
+
+abbrev EightWord := Fin 4 → FaceLabel × FaceLabel
+abbrev OppositeWord := Fin 4 → FaceLabel
+
+def doubleWord (w : OppositeWord) : EightWord := fun i ↦ (w i, w i)
+
+/-- Complementary quartic supports, using the fixed 35-index convention. -/
+def support : Fin 35 → Finset (Fin 8) :=
+  ![{0, 1, 2, 7},
+    {0, 1, 3, 7},
+    {0, 1, 4, 7},
+    {0, 1, 5, 7},
+    {0, 1, 6, 7},
+    {0, 2, 3, 7},
+    {0, 2, 4, 7},
+    {0, 2, 5, 7},
+    {0, 2, 6, 7},
+    {0, 3, 4, 7},
+    {0, 3, 5, 7},
+    {0, 3, 6, 7},
+    {0, 4, 5, 7},
+    {0, 4, 6, 7},
+    {0, 5, 6, 7},
+    {1, 2, 3, 7},
+    {1, 2, 4, 7},
+    {1, 2, 5, 7},
+    {1, 2, 6, 7},
+    {1, 3, 4, 7},
+    {1, 3, 5, 7},
+    {1, 3, 6, 7},
+    {1, 4, 5, 7},
+    {1, 4, 6, 7},
+    {1, 5, 6, 7},
+    {2, 3, 4, 7},
+    {2, 3, 5, 7},
+    {2, 3, 6, 7},
+    {2, 4, 5, 7},
+    {2, 4, 6, 7},
+    {2, 5, 6, 7},
+    {3, 4, 5, 7},
+    {3, 4, 6, 7},
+    {3, 5, 6, 7},
+    {4, 5, 6, 7}]
+
+/-- The four complementary vertices, listed explicitly for computation. -/
+def complement : Fin 35 → Finset (Fin 8) :=
+  ![{3, 4, 5, 6},
+    {2, 4, 5, 6},
+    {2, 3, 5, 6},
+    {2, 3, 4, 6},
+    {2, 3, 4, 5},
+    {1, 4, 5, 6},
+    {1, 3, 5, 6},
+    {1, 3, 4, 6},
+    {1, 3, 4, 5},
+    {1, 2, 5, 6},
+    {1, 2, 4, 6},
+    {1, 2, 4, 5},
+    {1, 2, 3, 6},
+    {1, 2, 3, 5},
+    {1, 2, 3, 4},
+    {0, 4, 5, 6},
+    {0, 3, 5, 6},
+    {0, 3, 4, 6},
+    {0, 3, 4, 5},
+    {0, 2, 5, 6},
+    {0, 2, 4, 6},
+    {0, 2, 4, 5},
+    {0, 2, 3, 6},
+    {0, 2, 3, 5},
+    {0, 2, 3, 4},
+    {0, 1, 5, 6},
+    {0, 1, 4, 6},
+    {0, 1, 4, 5},
+    {0, 1, 3, 6},
+    {0, 1, 3, 5},
+    {0, 1, 3, 4},
+    {0, 1, 2, 6},
+    {0, 1, 2, 5},
+    {0, 1, 2, 4},
+    {0, 1, 2, 3}]
+
+/-- Exactly the seven agreeing quartic supports. -/
+def agreeingIndices : Finset (Fin 35) := {4, 7, 9, 15, 22, 29, 33}
+
+noncomputable section UntwistedForms
+
+variable {K : Type*} [Field K]
+
+def evalP (P : MvPolynomial (Fin 8) K) : (Fin 8 → K) → K := fun f ↦ eval f P
+
+def u0AffPoly (s p q r c : K) : MvPolynomial (Fin 8) K :=
+  C s * (X 0 + C p * X 1 + C q * X 2 + C r * X 3 + C (p * q) * X 4 + C (p * r) * X 5 +
+    C (q * r) * X 6 + C (p * q * r) * X 7) + C c
+
+def u0EdgeQuad (a b c : K) : MvPolynomial (Fin 8) K :=
+  (C a * X 0 + C b * X 2 + C c) * (C b * X 7 + C a * X 5 + C c) -
+    (C a * X 1 + C b * X 4 + C c) * (C a * X 3 + C b * X 6 + C c)
+
+def binomialPoly (i : Fin 35) (κ : K) : MvPolynomial (Fin 8) K :=
+  (∏ j ∈ support i, X j) - C κ * ∏ j ∈ complement i, X j
+
+/-- Literal forms, with every dependence parameter nonzero. -/
+inductive NormalForm : FaceLabel → ((Fin 8 → K) → K) → Prop
+  | affine (p q r : K) (hp : p ≠ 0) (hq : q ≠ 0) (hr : r ≠ 0) :
+      NormalForm .A (evalP (u0AffPoly 1 p q r 0))
+  | essential (p q r : K) (hp : p ≠ 0) (hq : q ≠ 0) (hr : r ≠ 0)
+      (he : (1+p)*(1+q)*(1+r) = 0) : NormalForm .T (evalP (u0AffPoly 1 p q r 1))
+  | miwa (a b : K) (ha : a ≠ 0) (hb : b ≠ 0) : NormalForm .M (miwa a b (-b) b)
+  | edge (b : K) (hb : b ≠ 0) : NormalForm .E (evalP (u0EdgeQuad 1 b 0))
+  | exceptional : NormalForm .X (evalP (u0EdgeQuad (1 : K) (-1) 1))
+  | binomial (i : Fin 35) (κ : K) (hi : i ∈ agreeingIndices) (hκ : κ ≠ 0) :
+      NormalForm .B (evalP (binomialPoly i κ))
+  | schwarzian : NormalForm .S (schwarzianBKP (K := K))
+
+/-- Labels on lower and upper facets in increasing normal order. -/
+def HasLabels (w : EightWord) (S : FaceSystem K) : Prop :=
+  (∀ n, NormalForm (w n).1 (S.lower (oppFace n))) ∧
+  ∀ n, NormalForm (w n).2 (S.upper n)
+
+/-- Existence of a correctly labelled generically agreeing eight-face system. -/
+def AdmitsEightFace (K : Type*) [Field K] (w : EightWord) : Prop :=
+  ∃ S : FaceSystem K, HasLabels w S ∧ GenericAgreeS S
+
+/-- Existence with equal opposite polynomials. -/
+def AdmitsOppositeEqual (K : Type*) [Field K] (w : OppositeWord) : Prop :=
+  ∃ Q : Fin 4 → (Fin 8 → K) → K,
+    (∀ n, NormalForm (w n) (Q (oppFace n))) ∧ GenericAgreeS (face4System Q)
+
+/-- Affinity separately in every vertex coordinate. -/
+def MultiAffine (Q : (Fin 8 → K) → K) : Prop :=
+  ∀ (f : Fin 8 → K) (i : Fin 8) (y : K),
+    Q (update f i y) = Q (update f i 0) + y * (Q (update f i 1) - Q (update f i 0))
+
+def FaceSystem.MultiAffine (S : FaceSystem K) : Prop :=
+  (∀ ℓ, Boll3DChallenge.MultiAffine (S.lower ℓ)) ∧
+    ∀ i, Boll3DChallenge.MultiAffine (S.upper i)
+
+end UntwistedForms
+
 /-! ## Flagship Theorem Statements -/
+
+-- Challenge proof slots are intentionally left for the submitted solution.
+set_option warn.sorry false
 
 /-- **Theorem 1 (Diagonal Specialization Bridge)**: over any infinite field `K`, if a polynomial
 parametric 8-vertex rule is Zariski-generically 4D-consistent, then every diagonal specialization
@@ -330,6 +482,28 @@ other two facets is not 4D-consistent. -/
 theorem thm_mixed_sbkp_miwa_obstruction {K : Type*} [Field K] [CharZero K] :
     ¬ GenericAgreeS (face4System ![schwarzianBKP (K := K), schwarzianBKP (K := K),
       miwa 1 1 (-1) 1, miwa 1 1 (-1) 1]) := by
+  sorry
+
+/-- **Theorem 10 (Exact Untwisted Eight-Face Census)**: exactly 165 literal
+normal-form words admit a generically agreeing system over a characteristic-zero field. -/
+theorem thm_untwisted_eightFace_exact_census {K : Type*} [Field K] [CharZero K] :
+    Nat.card {w : EightWord // AdmitsEightFace K w} = 165 := by
+  sorry
+
+/-- **Theorem 11 (Exact Opposite-Equal Census)**: exactly 39 literal words admit
+generic agreement with equal opposite polynomials. -/
+theorem thm_untwisted_oppositeEqual_exact_census {K : Type*} [Field K] [CharZero K] :
+    Nat.card {w : OppositeWord // AdmitsOppositeEqual K w} = 39 := by
+  sorry
+
+/-- **Theorem 12 (Vertex-Cap Remark)**: multiaffine upper faces capped at a common
+vertex value agree generically whenever an eight-slope regular datum exists.
+This explains the need for the literal normal-form guard in the census. -/
+theorem thm_vertex_caps_genericAgreeS {K : Type*} [Field K] [Infinite K]
+    {S : FaceSystem K} (hS : S.MultiAffine) (t : K) (A : Fin 4 → (Fin 8 → K) → K)
+    (hU : ∀ i f, S.upper i f = A i (update f 7 0) * (f 7 - t))
+    (hreg : ∃ z : Fin 11 → K, (initialOfCoords z).EightSlopeRegularS S) :
+    GenericAgreeS S := by
   sorry
 
 end Boll3DChallenge

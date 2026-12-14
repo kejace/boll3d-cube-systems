@@ -10,7 +10,10 @@
     "Boll3DChallenge.thm_sbkp_support_poly_rigid",
     "Boll3DChallenge.thm_signed_graph_rainbow_tree",
     "Boll3DChallenge.thm_mixed_aff_edge",
-    "Boll3DChallenge.thm_mixed_sbkp_miwa_obstruction"
+    "Boll3DChallenge.thm_mixed_sbkp_miwa_obstruction",
+    "Boll3DChallenge.thm_untwisted_eightFace_exact_census",
+    "Boll3DChallenge.thm_untwisted_oppositeEqual_exact_census",
+    "Boll3DChallenge.thm_vertex_caps_genericAgreeS"
   ],
   "definition_names": [],
   "permitted_axioms": [

@@ -10,7 +10,7 @@ import Boll3DCubeSystems
 /-!
 # Palomar Solution: Parametric rigidity and non-autonomous eight-face 3D cube systems
 
-Kernel-verified proofs of all nine flagship theorems in `Challenge.lean`, bridged directly
+Kernel-verified proofs of all twelve flagship theorems in `Challenge.lean`, bridged directly
 from the verified library `Boll3DCubeSystems`.
 -/
 
@@ -231,6 +231,152 @@ end Families
 
 /-! ## Private Bridge Lemmas to `IntegrableSystems.CubeType` -/
 
+/-! ## Literal untwisted normal forms and semantic admission -/
+
+/-- The seven literal normal-form labels. -/
+inductive FaceLabel where
+  | A | T | M | E | X | B | S
+  deriving DecidableEq
+
+abbrev EightWord := Fin 4 → FaceLabel × FaceLabel
+abbrev OppositeWord := Fin 4 → FaceLabel
+
+def doubleWord (w : OppositeWord) : EightWord := fun i ↦ (w i, w i)
+
+/-- Complementary quartic supports, using the fixed 35-index convention. -/
+def support : Fin 35 → Finset (Fin 8) :=
+  ![{0, 1, 2, 7},
+    {0, 1, 3, 7},
+    {0, 1, 4, 7},
+    {0, 1, 5, 7},
+    {0, 1, 6, 7},
+    {0, 2, 3, 7},
+    {0, 2, 4, 7},
+    {0, 2, 5, 7},
+    {0, 2, 6, 7},
+    {0, 3, 4, 7},
+    {0, 3, 5, 7},
+    {0, 3, 6, 7},
+    {0, 4, 5, 7},
+    {0, 4, 6, 7},
+    {0, 5, 6, 7},
+    {1, 2, 3, 7},
+    {1, 2, 4, 7},
+    {1, 2, 5, 7},
+    {1, 2, 6, 7},
+    {1, 3, 4, 7},
+    {1, 3, 5, 7},
+    {1, 3, 6, 7},
+    {1, 4, 5, 7},
+    {1, 4, 6, 7},
+    {1, 5, 6, 7},
+    {2, 3, 4, 7},
+    {2, 3, 5, 7},
+    {2, 3, 6, 7},
+    {2, 4, 5, 7},
+    {2, 4, 6, 7},
+    {2, 5, 6, 7},
+    {3, 4, 5, 7},
+    {3, 4, 6, 7},
+    {3, 5, 6, 7},
+    {4, 5, 6, 7}]
+
+/-- The four complementary vertices, listed explicitly for computation. -/
+def complement : Fin 35 → Finset (Fin 8) :=
+  ![{3, 4, 5, 6},
+    {2, 4, 5, 6},
+    {2, 3, 5, 6},
+    {2, 3, 4, 6},
+    {2, 3, 4, 5},
+    {1, 4, 5, 6},
+    {1, 3, 5, 6},
+    {1, 3, 4, 6},
+    {1, 3, 4, 5},
+    {1, 2, 5, 6},
+    {1, 2, 4, 6},
+    {1, 2, 4, 5},
+    {1, 2, 3, 6},
+    {1, 2, 3, 5},
+    {1, 2, 3, 4},
+    {0, 4, 5, 6},
+    {0, 3, 5, 6},
+    {0, 3, 4, 6},
+    {0, 3, 4, 5},
+    {0, 2, 5, 6},
+    {0, 2, 4, 6},
+    {0, 2, 4, 5},
+    {0, 2, 3, 6},
+    {0, 2, 3, 5},
+    {0, 2, 3, 4},
+    {0, 1, 5, 6},
+    {0, 1, 4, 6},
+    {0, 1, 4, 5},
+    {0, 1, 3, 6},
+    {0, 1, 3, 5},
+    {0, 1, 3, 4},
+    {0, 1, 2, 6},
+    {0, 1, 2, 5},
+    {0, 1, 2, 4},
+    {0, 1, 2, 3}]
+
+/-- Exactly the seven agreeing quartic supports. -/
+def agreeingIndices : Finset (Fin 35) := {4, 7, 9, 15, 22, 29, 33}
+
+noncomputable section UntwistedForms
+
+variable {K : Type*} [Field K]
+
+def evalP (P : MvPolynomial (Fin 8) K) : (Fin 8 → K) → K := fun f ↦ eval f P
+
+def u0AffPoly (s p q r c : K) : MvPolynomial (Fin 8) K :=
+  C s * (X 0 + C p * X 1 + C q * X 2 + C r * X 3 + C (p * q) * X 4 + C (p * r) * X 5 +
+    C (q * r) * X 6 + C (p * q * r) * X 7) + C c
+
+def u0EdgeQuad (a b c : K) : MvPolynomial (Fin 8) K :=
+  (C a * X 0 + C b * X 2 + C c) * (C b * X 7 + C a * X 5 + C c) -
+    (C a * X 1 + C b * X 4 + C c) * (C a * X 3 + C b * X 6 + C c)
+
+def binomialPoly (i : Fin 35) (κ : K) : MvPolynomial (Fin 8) K :=
+  (∏ j ∈ support i, X j) - C κ * ∏ j ∈ complement i, X j
+
+/-- Literal forms, with every dependence parameter nonzero. -/
+inductive NormalForm : FaceLabel → ((Fin 8 → K) → K) → Prop
+  | affine (p q r : K) (hp : p ≠ 0) (hq : q ≠ 0) (hr : r ≠ 0) :
+      NormalForm .A (evalP (u0AffPoly 1 p q r 0))
+  | essential (p q r : K) (hp : p ≠ 0) (hq : q ≠ 0) (hr : r ≠ 0)
+      (he : (1+p)*(1+q)*(1+r) = 0) : NormalForm .T (evalP (u0AffPoly 1 p q r 1))
+  | miwa (a b : K) (ha : a ≠ 0) (hb : b ≠ 0) : NormalForm .M (miwa a b (-b) b)
+  | edge (b : K) (hb : b ≠ 0) : NormalForm .E (evalP (u0EdgeQuad 1 b 0))
+  | exceptional : NormalForm .X (evalP (u0EdgeQuad (1 : K) (-1) 1))
+  | binomial (i : Fin 35) (κ : K) (hi : i ∈ agreeingIndices) (hκ : κ ≠ 0) :
+      NormalForm .B (evalP (binomialPoly i κ))
+  | schwarzian : NormalForm .S (schwarzianBKP (K := K))
+
+/-- Labels on lower and upper facets in increasing normal order. -/
+def HasLabels (w : EightWord) (S : FaceSystem K) : Prop :=
+  (∀ n, NormalForm (w n).1 (S.lower (oppFace n))) ∧
+  ∀ n, NormalForm (w n).2 (S.upper n)
+
+/-- Existence of a correctly labelled generically agreeing eight-face system. -/
+def AdmitsEightFace (K : Type*) [Field K] (w : EightWord) : Prop :=
+  ∃ S : FaceSystem K, HasLabels w S ∧ GenericAgreeS S
+
+/-- Existence with equal opposite polynomials. -/
+def AdmitsOppositeEqual (K : Type*) [Field K] (w : OppositeWord) : Prop :=
+  ∃ Q : Fin 4 → (Fin 8 → K) → K,
+    (∀ n, NormalForm (w n) (Q (oppFace n))) ∧ GenericAgreeS (face4System Q)
+
+/-- Affinity separately in every vertex coordinate. -/
+def MultiAffine (Q : (Fin 8 → K) → K) : Prop :=
+  ∀ (f : Fin 8 → K) (i : Fin 8) (y : K),
+    Q (update f i y) = Q (update f i 0) + y * (Q (update f i 1) - Q (update f i 0))
+
+def FaceSystem.MultiAffine (S : FaceSystem K) : Prop :=
+  (∀ ℓ, Boll3DChallenge.MultiAffine (S.lower ℓ)) ∧
+    ∀ i, Boll3DChallenge.MultiAffine (S.upper i)
+
+end UntwistedForms
+
 section Bridge
 
 open IntegrableSystems.CubeType
@@ -313,16 +459,61 @@ private theorem smoothDiagMiwa_eq {K : Type*} [Field K] :
   ring
 
 private theorem affRankOne_eq {K : Type*} [Field K] (p q r : K) :
-    affRankOne p q r = evalP (u0AffPoly 1 p q r 0) := by
+    affRankOne p q r = IntegrableSystems.CubeType.evalP
+      (IntegrableSystems.CubeType.u0AffPoly 1 p q r 0) := by
   funext f
-  simp only [affRankOne, evalP, u0AffPoly, map_add, map_mul, eval_C, eval_X]
+  simp only [affRankOne, IntegrableSystems.CubeType.evalP, IntegrableSystems.CubeType.u0AffPoly, map_add, map_mul, eval_C, eval_X]
   ring
 
 private theorem edgeQuadHom_eq {K : Type*} [Field K] (b : K) :
-    edgeQuadHom b = evalP (u0EdgeQuad 1 b 0) := by
+    edgeQuadHom b = IntegrableSystems.CubeType.evalP
+      (IntegrableSystems.CubeType.u0EdgeQuad 1 b 0) := by
   funext f
-  simp only [edgeQuadHom, evalP, u0EdgeQuad, map_sub, map_add, map_mul, eval_C, eval_X]
+  simp only [edgeQuadHom, IntegrableSystems.CubeType.evalP, IntegrableSystems.CubeType.u0EdgeQuad, map_sub, map_add, map_mul, eval_C, eval_X]
   ring
+
+private def labelEquiv : FaceLabel ≃ IntegrableSystems.CubeType.O2Face.FaceLabel where
+  toFun
+    | .A => .A | .T => .T | .M => .M | .E => .E | .X => .X | .B => .B | .S => .S
+  invFun
+    | .A => .A | .T => .T | .M => .M | .E => .E | .X => .X | .B => .B | .S => .S
+  left_inv l := by cases l <;> rfl
+  right_inv l := by cases l <;> rfl
+
+private def eightWordEquiv : EightWord ≃ IntegrableSystems.CubeType.O2Face.Untwisted.EightWord :=
+  Equiv.piCongrRight fun _ ↦ Equiv.prodCongr labelEquiv labelEquiv
+
+private def oppositeWordEquiv :
+    OppositeWord ≃ IntegrableSystems.CubeType.O2Face.Untwisted.OppositeWord :=
+  Equiv.piCongrRight fun _ ↦ labelEquiv
+
+private theorem normalForm_iff {K : Type*} [Field K] (l : FaceLabel) (Q : (Fin 8 → K) → K) :
+    NormalForm l Q ↔ IntegrableSystems.CubeType.O2Face.Untwisted.NormalForm (labelEquiv l) Q := by
+  cases l <;> constructor <;> intro h <;> cases h <;> constructor <;> assumption
+
+private theorem admitsEightFace_iff {K : Type*} [Field K] (w : EightWord) :
+    AdmitsEightFace K w ↔
+      IntegrableSystems.CubeType.O2Face.Untwisted.AdmitsEightFace K (eightWordEquiv w) := by
+  constructor
+  · rintro ⟨S,hw,h⟩
+    exact ⟨toLibSystem S,
+      ⟨fun n ↦ (normalForm_iff _ _).mp (hw.1 n),
+        fun n ↦ (normalForm_iff _ _).mp (hw.2 n)⟩, (genericAgreeS_iff S).mp h⟩
+  · rintro ⟨S,hw,h⟩
+    let T : FaceSystem K := ⟨S.lower,S.upper⟩
+    exact ⟨T, ⟨fun n ↦ (normalForm_iff _ _).mpr (hw.1 n),
+      fun n ↦ (normalForm_iff _ _).mpr (hw.2 n)⟩, (genericAgreeS_iff T).mpr h⟩
+
+private theorem admitsOppositeEqual_iff {K : Type*} [Field K] (w : OppositeWord) :
+    AdmitsOppositeEqual K w ↔
+      IntegrableSystems.CubeType.O2Face.Untwisted.AdmitsOppositeEqual K (oppositeWordEquiv w) := by
+  constructor
+  · rintro ⟨Q,hQ,h⟩
+    exact ⟨Q, fun n ↦ (normalForm_iff _ _).mp (hQ n),
+      (genericAgreeS_iff (face4System Q)).mp h⟩
+  · rintro ⟨Q,hQ,h⟩
+    exact ⟨Q, fun n ↦ (normalForm_iff _ _).mpr (hQ n),
+      (genericAgreeS_iff (face4System Q)).mpr h⟩
 
 end Bridge
 
@@ -459,5 +650,38 @@ theorem thm_mixed_sbkp_miwa_obstruction {K : Type*} [Field K] [CharZero K] :
     · funext i; fin_cases i <;> simp [oppFace, IntegrableSystems.CubeType.O2Param.oppFace, hmiwa] <;> rfl
   rw [hsys]
   exact IntegrableSystems.CubeType.O2Face.not_genericAgreeS_mixed_sbkp_miwa_AABB (K := K)
+
+/-- **Theorem 10 (Exact Untwisted Eight-Face Census)**: exactly 165 literal
+normal-form words admit a generically agreeing system over a characteristic-zero field. -/
+theorem thm_untwisted_eightFace_exact_census {K : Type*} [Field K] [CharZero K] :
+    Nat.card {w : EightWord // AdmitsEightFace K w} = 165 := by
+  have e := Equiv.subtypeEquiv eightWordEquiv (admitsEightFace_iff (K := K))
+  exact (Nat.card_congr e).trans
+    (IntegrableSystems.CubeType.O2Face.admitsEightFace_card (K := K))
+
+/-- **Theorem 11 (Exact Opposite-Equal Census)**: exactly 39 literal words admit
+generic agreement with equal opposite polynomials. -/
+theorem thm_untwisted_oppositeEqual_exact_census {K : Type*} [Field K] [CharZero K] :
+    Nat.card {w : OppositeWord // AdmitsOppositeEqual K w} = 39 := by
+  have e := Equiv.subtypeEquiv oppositeWordEquiv (admitsOppositeEqual_iff (K := K))
+  exact (Nat.card_congr e).trans
+    (IntegrableSystems.CubeType.O2Face.admitsOppositeEqual_card (K := K))
+
+/-- **Theorem 12 (Vertex-Cap Remark)**: multiaffine upper faces capped at a common
+vertex value agree generically whenever an eight-slope regular datum exists.
+This explains the need for the literal normal-form guard in the census. -/
+theorem thm_vertex_caps_genericAgreeS {K : Type*} [Field K] [Infinite K]
+    {S : FaceSystem K} (hS : S.MultiAffine) (t : K) (A : Fin 4 → (Fin 8 → K) → K)
+    (hU : ∀ i f, S.upper i f = A i (update f 7 0) * (f 7 - t))
+    (hreg : ∃ z : Fin 11 → K, (initialOfCoords z).EightSlopeRegularS S) :
+    GenericAgreeS S := by
+  apply (genericAgreeS_iff S).mpr
+  have hs : (toLibSystem S).MultiAffine := hS
+  apply IntegrableSystems.CubeType.O2Face.genericAgreeS_of_vertex_caps hs t A hU
+  obtain ⟨z,hz⟩ := hreg
+  have hr := (eightSlopeRegularS_iff S (initialOfCoords z)).mp hz
+  have hn := (IntegrableSystems.CubeType.eval_regPolyS_ne_zero_iff hs z).mpr hr
+  intro he
+  exact hn (by rw [he, map_zero])
 
 end Boll3DChallenge

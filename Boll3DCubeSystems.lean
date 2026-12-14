@@ -16,3 +16,4 @@ public import IntegrableSystems.Classification.O2Face.SignedGraphW8
 public import IntegrableSystems.Classification.O2Face.VertexScale16
 public import IntegrableSystems.Classification.O2Face.SlopeIdentity
 public import IntegrableSystems.Classification.O2Face.SBKPGlobalRigidity
+public import IntegrableSystems.Classification.O2Face.UntwistedCensusExact
