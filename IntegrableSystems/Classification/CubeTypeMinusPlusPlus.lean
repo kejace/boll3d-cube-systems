@@ -666,11 +666,59 @@ def mppParam (α : Fin 10 → K) (τ : Fin 3 → K) : Fin 13 → K :=
 def mppCoeff (α : Fin 10 → K) (τ : Fin 3 → K) : Coefficients (Fin 8) K :=
   fun S ↦ ∑ k, mppParam α τ k * ((ofList (mppTerms k) S : ℤ) : K)
 
+private theorem ofList_perm {L₁ L₂ : List (Finset (Fin 8) × ℤ)} (h : L₁.Perm L₂)
+    (S : Finset (Fin 8)) : ofList L₁ S = ofList L₂ S :=
+  (h.map _).sum_eq
+
+private theorem ofList_scale (c : ℤ) (L : List (Finset (Fin 8) × ℤ)) (S : Finset (Fin 8)) :
+    c * ofList L S = ofList (L.map fun p ↦ (p.1, c * p.2)) S := by
+  induction L with
+  | nil => simp [ofList]
+  | cons p L ih =>
+    simp only [ofList, List.map_cons, List.sum_cons, mul_add] at ih ⊢
+    rw [ih, mul_ite, mul_zero]
+
+private theorem ofList_act (i : Fin 3) (L : List (Finset (Fin 8) × ℤ)) (S : Finset (Fin 8)) :
+    ofList L (act i S) = ofList (L.map fun p ↦ (p.1.map (gen i).symm.toEmbedding, p.2)) S := by
+  let e : Finset (Fin 8) ≃ Finset (Fin 8) := Equiv.finsetCongr (gen i)
+  have he : act i S = e S := rfl
+  simp only [he, ofList, List.map_map]
+  congr 1
+  refine List.map_congr_left fun p _ ↦ ?_
+  have hiff : p.1 = e S ↔ e.symm p.1 = S :=
+    ⟨fun h ↦ by rw [h, e.symm_apply_apply], fun h ↦ by rw [← h, e.apply_symm_apply]⟩
+  simp only [Function.comp_apply, hiff]
+  rfl
+
+private theorem perm_of_nodup_subset {α : Type*} [DecidableEq α] {L₁ L₂ : List α}
+    (h1 : L₁.Nodup) (h2 : L₂.Nodup)
+    (h12 : L₁.all (· ∈ L₂) = true) (h21 : L₂.all (· ∈ L₁) = true) :
+    L₁.Perm L₂ :=
+  (List.perm_ext_iff_of_nodup h1 h2).mpr fun x ↦
+    ⟨fun hx ↦ by simpa using List.all_eq_true.mp h12 x hx,
+     fun hx ↦ by simpa using List.all_eq_true.mp h21 x hx⟩
+
 /-- Each coordinate polynomial is `(−++)`-signed (decided by the kernel). -/
 theorem mppTerms_act : ∀ (k : Fin 13) (i : Fin 3) (S : Finset (Fin 8)),
     ofList (mppTerms k) (act i S) =
       intSign ((![true, false, false] : Fin 3 → Bool) i) * ofList (mppTerms k) S := by
-  decide +kernel
+  intro k i S
+  rw [ofList_act, ofList_scale]
+  refine ofList_perm ?_ S
+  have h1 : ∀ (k : Fin 13) (i : Fin 3),
+      ((mppTerms k).map fun p ↦ (p.1.map (gen i).symm.toEmbedding, p.2)).Nodup := by decide +kernel
+  have h2 : ∀ (k : Fin 13) (i : Fin 3),
+      ((mppTerms k).map fun p ↦ (p.1, intSign ((![true, false, false] : Fin 3 → Bool) i) * p.2)).Nodup := by
+    decide +kernel
+  have h12 : ∀ (k : Fin 13) (i : Fin 3),
+      (((mppTerms k).map fun p ↦ (p.1.map (gen i).symm.toEmbedding, p.2)).all
+        (· ∈ (mppTerms k).map fun p ↦ (p.1, intSign ((![true, false, false] : Fin 3 → Bool) i) * p.2))) = true := by
+    decide +kernel
+  have h21 : ∀ (k : Fin 13) (i : Fin 3),
+      (((mppTerms k).map fun p ↦ (p.1, intSign ((![true, false, false] : Fin 3 → Bool) i) * p.2)).all
+        (· ∈ (mppTerms k).map fun p ↦ (p.1.map (gen i).symm.toEmbedding, p.2))) = true := by
+    decide +kernel
+  exact perm_of_nodup_subset (h1 k i) (h2 k i) (h12 k i) (h21 k i)
 
 /-- The coefficient vector of `mppEquation α τ` is `(−++)`-signed. -/
 theorem mppCoeff_signed (α : Fin 10 → K) (τ : Fin 3 → K) :
@@ -687,14 +735,83 @@ private theorem residual_sum_smul (θ : Fin 13 → K) (g : Fin 13 → Coefficien
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun k _ ↦ Finset.sum_congr rfl fun S _ ↦ by ring
 
+private theorem residual_mppTerm_bipartite (k : Fin 10) (f : Fin 8 → K) :
+    residual (fun S ↦ ((ofList (mppTerms (Fin.castLE (by decide) k)) S : ℤ) : K)) f =
+      mppEX f (mppPairs k).1 * mppEY f (mppPairs k).2 -
+        mppEX f (mppPairs k).2 * mppEY f (mppPairs k).1 := by
+  fin_cases k <;>
+    (rw [residual_ofList];
+     dsimp [mppTerms, mppPairs, mppEX, mppEY, mppX, mppY, esymm4, Fin.castLE];
+     simp only [List.map, List.sum_cons, List.sum_nil,
+       Finset.prod_insert, Finset.mem_insert, Finset.mem_singleton, Finset.prod_singleton,
+       Fin.reduceEq, or_self, or_false, false_or, not_false_eq_true,
+       Int.cast_one, Int.cast_neg, Int.cast_ofNat, Int.reduceNeg];
+     ring)
+
+private theorem residual_mppTerm_diag0 (f : Fin 8 → K) :
+    residual (fun S ↦ ((ofList (mppTerms 10) S : ℤ) : K)) f =
+      ∑ i : Fin 4, ∏ j : Fin 4, if j = i then 1 else mppX f j - mppY f j := by
+  simp only [residual_ofList, mppTerms, mppX, mppY, Fin.sum_univ_four, Fin.prod_univ_four,
+    Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val,
+    List.map, List.sum_cons, List.sum_nil,
+    Finset.prod_insert, Finset.mem_insert, Finset.mem_singleton, Finset.prod_singleton,
+    Fin.reduceEq, or_self, or_false, false_or, not_false_eq_true, ite_true, ite_false,
+    Int.cast_one, Int.cast_neg, Int.cast_ofNat, Int.reduceNeg]
+  ring
+
+private theorem residual_mppTerm_diag1 (f : Fin 8 → K) :
+    residual (fun S ↦ ((ofList (mppTerms 11) S : ℤ) : K)) f =
+      ∑ i : Fin 4, (mppX f i + mppY f i) *
+        ∏ j : Fin 4, if j = i then 1 else mppX f j - mppY f j := by
+  simp only [residual_ofList, mppTerms, mppX, mppY, Fin.sum_univ_four, Fin.prod_univ_four,
+    Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val,
+    List.map, List.sum_cons, List.sum_nil,
+    Finset.prod_insert, Finset.mem_insert, Finset.mem_singleton, Finset.prod_singleton,
+    Fin.reduceEq, or_self, or_false, false_or, not_false_eq_true, ite_true, ite_false,
+    Int.cast_one, Int.cast_neg, Int.cast_ofNat, Int.reduceNeg]
+  ring
+
+private theorem residual_mppTerm_diag2 (f : Fin 8 → K) :
+    residual (fun S ↦ ((ofList (mppTerms 12) S : ℤ) : K)) f =
+      ∑ i : Fin 4, (mppX f i * mppY f i) *
+        ∏ j : Fin 4, if j = i then 1 else mppX f j - mppY f j := by
+  simp only [residual_ofList, mppTerms, mppX, mppY, Fin.sum_univ_four, Fin.prod_univ_four,
+    Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val,
+    List.map, List.sum_cons, List.sum_nil,
+    Finset.prod_insert, Finset.mem_insert, Finset.mem_singleton, Finset.prod_singleton,
+    Fin.reduceEq, or_self, or_false, false_or, not_false_eq_true, ite_true, ite_false,
+    Int.cast_one, Int.cast_neg, Int.cast_ofNat, Int.reduceNeg]
+  ring
+
 /-- **The coefficient vector `mppCoeff α τ` represents `mppEquation α τ`.** -/
 theorem residual_mppCoeff (α : Fin 10 → K) (τ : Fin 3 → K) (f : Fin 8 → K) :
     residual (mppCoeff α τ) f = mppEquation α τ f := by
   rw [show mppCoeff α τ = fun S ↦ ∑ k, mppParam α τ k *
       (fun S ↦ ((ofList (mppTerms k) S : ℤ) : K)) S from rfl, residual_sum_smul]
-  simp only [residual_ofList]
-  simp [Fin.sum_univ_succ, mppTerms, mppParam, mppEquation, Finset.prod_insert, esymm4,
-    mppPairs, mppX, mppY, mppEX, mppEY, Fin.prod_univ_four]
+  have h13 :
+      ∑ k : Fin 13, mppParam α τ k * residual (fun S ↦ ((ofList (mppTerms k) S : ℤ) : K)) f =
+        (∑ k : Fin 10, α k * residual (fun S ↦ ((ofList (mppTerms (Fin.castLE (by decide) k)) S : ℤ) : K)) f) +
+        τ 0 * residual (fun S ↦ ((ofList (mppTerms 10) S : ℤ) : K)) f +
+        τ 1 * residual (fun S ↦ ((ofList (mppTerms 11) S : ℤ) : K)) f +
+        τ 2 * residual (fun S ↦ ((ofList (mppTerms 12) S : ℤ) : K)) f := by
+    rw [Fin.sum_univ_castSucc, Fin.sum_univ_castSucc, Fin.sum_univ_castSucc]
+    have h10 : (∑ k : Fin 10, mppParam α τ k.castSucc.castSucc.castSucc *
+          residual (fun S ↦ ((ofList (mppTerms k.castSucc.castSucc.castSucc) S : ℤ) : K)) f) =
+        ∑ k : Fin 10, α k *
+          residual (fun S ↦ ((ofList (mppTerms (Fin.castLE (by decide) k)) S : ℤ) : K)) f := by
+      refine Finset.sum_congr rfl fun k _ ↦ ?_
+      have hk : k.castSucc.castSucc.castSucc = Fin.castLE (by decide) k := rfl
+      have hp : mppParam α τ (Fin.castLE (by decide) k) = α k := by fin_cases k <;> rfl
+      rw [hk, hp]
+    rw [h10]
+    rfl
+  rw [h13]
+  simp_rw [residual_mppTerm_bipartite, residual_mppTerm_diag0, residual_mppTerm_diag1,
+    residual_mppTerm_diag2]
+  rw [mppEquation, Finset.mul_sum, Finset.mul_sum, Finset.mul_sum, add_assoc, add_assoc]
+  congr 1
+  rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   ring
 
 /-- The coefficients of the thirteen coordinate polynomials at the thirteen orbit

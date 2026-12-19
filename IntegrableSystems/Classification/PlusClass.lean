@@ -244,10 +244,17 @@ theorem mobRatio_injOn {u u' w w' : K} (hdet : u * w' - u' * w ≠ 0) :
   · exact absurd h hdet
   · exact sub_eq_zero.mp h
 
+private theorem prod_affine_update (u u' : K) (f : Fin 8 → K) (i : Fin 8) (y : K) :
+    ∏ j : Fin 8, (u * update f i y j + u') =
+      (u * y + u') * ∏ j ∈ Finset.univ.erase i, (u * f j + u') := by
+  rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ i), update_self]
+  congr 1
+  exact Finset.prod_congr rfl fun j hj ↦ by rw [update_of_ne (Finset.ne_of_mem_erase hj)]
+
 theorem twoPower_multiAffine (a b u u' w w' : K) : MultiAffine (twoPower a b u u' w w') := by
   intro f i y
-  simp only [twoPower, Fin.prod_univ_eight]
-  fin_cases i <;> simp [update] <;> ring
+  simp only [twoPower, prod_affine_update]
+  ring
 
 theorem twoPower_slope (a b u u' w w' p q r s t m n : K) :
     slope (twoPower a b u u' w w') (face p q r s t m n) =
@@ -389,10 +396,36 @@ def tetraPowerReg (a σ u u' w w' : K) (F : Fin 8 → K) : Prop :=
   (∀ j : Fin 7, u * F j.castSucc + u' ≠ 0 ∧ w * F j.castSucc + w' ≠ 0) ∧
     slope (tetraPower a σ u u' w w') F ≠ 0
 
+private theorem prod_affine_update_vec (c d : Fin 8 → K) (f : Fin 8 → K) (i : Fin 8) (y : K) :
+    ∏ j : Fin 8, (c j * update f i y j + d j) =
+      (c i * y + d i) * ∏ j ∈ Finset.univ.erase i, (c j * f j + d j) := by
+  rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ i), update_self]
+  congr 1
+  exact Finset.prod_congr rfl fun j hj ↦ by rw [update_of_ne (Finset.ne_of_mem_erase hj)]
+
+private theorem tetraPower_eq_prod (a σ u u' w w' : K) (f : Fin 8 → K) :
+    tetraPower a σ u u' w w' f =
+      a * ∏ j : Fin 8, ((![w, u, u, u, w, w, w, u] : Fin 8 → K) j * f j +
+          (![w', u', u', u', w', w', w', u'] : Fin 8 → K) j) -
+        σ * a * ∏ j : Fin 8, ((![u, w, w, w, u, u, u, w] : Fin 8 → K) j * f j +
+          (![u', w', w', w', u', u', u', w'] : Fin 8 → K) j) := by
+  simp only [tetraPower, Fin.prod_univ_eight, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val]
+  generalize u * f 0 + u' = u0; generalize u * f 1 + u' = u1
+  generalize u * f 2 + u' = u2; generalize u * f 3 + u' = u3
+  generalize u * f 4 + u' = u4; generalize u * f 5 + u' = u5
+  generalize u * f 6 + u' = u6; generalize u * f 7 + u' = u7
+  generalize w * f 0 + w' = w0; generalize w * f 1 + w' = w1
+  generalize w * f 2 + w' = w2; generalize w * f 3 + w' = w3
+  generalize w * f 4 + w' = w4; generalize w * f 5 + w' = w5
+  generalize w * f 6 + w' = w6; generalize w * f 7 + w' = w7
+  ring
+
 theorem tetraPower_multiAffine (a σ u u' w w' : K) :
     MultiAffine (tetraPower a σ u u' w w') := by
   intro f i y
-  fin_cases i <;> simp [tetraPower, update] <;> ring
+  simp only [tetraPower_eq_prod, prod_affine_update_vec]
+  ring
 
 theorem tetraPower_slope (a σ u u' w w' p q r s t m n : K) :
     slope (tetraPower a σ u u' w w') (face p q r s t m n) =

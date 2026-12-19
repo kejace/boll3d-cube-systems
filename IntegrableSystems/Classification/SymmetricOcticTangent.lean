@@ -56,14 +56,42 @@ private theorem prod_erase_eq_ite {n : ℕ} (g : Fin n → K) (i : Fin n) :
   rw [← Finset.filter_ne' univ i, Finset.prod_filter]
   exact prod_congr rfl fun j _ ↦ by by_cases h : j = i <;> simp [h]
 
+/-- General single-coordinate affine formula for `tangentModel` at any coordinate `i`. -/
+private theorem tangentModel_update (p p' q q' : K) (f : Fin 8 → K) (i : Fin 8) (y : K) :
+    tangentModel p p' q q' (update f i y) =
+      (p * y + p') * (∏ j ∈ univ.erase i, (q * f j + q')) +
+      (q * y + q') * ∑ k ∈ univ.erase i,
+        (p * f k + p') * ∏ j ∈ (univ.erase k).erase i, (q * f j + q') := by
+  rw [tangentModel, ← add_sum_erase _ _ (mem_univ i), mul_sum]
+  congr 1
+  · simp only [update_self]
+    congr 1
+    refine prod_congr rfl fun j hj ↦ ?_
+    rw [update_of_ne (ne_of_mem_erase hj)]
+  · refine sum_congr rfl fun k hk ↦ ?_
+    have hki : k ≠ i := ne_of_mem_erase hk
+    have hik : i ∈ univ.erase k := mem_erase.mpr ⟨hki.symm, mem_univ i⟩
+    rw [update_of_ne hki, ← mul_prod_erase _ _ hik, update_self]
+    have hprod : ∏ j ∈ (univ.erase k).erase i, (q * update f i y j + q') =
+        ∏ j ∈ (univ.erase k).erase i, (q * f j + q') :=
+      prod_congr rfl fun j hj ↦ by rw [update_of_ne (ne_of_mem_erase hj)]
+    rw [hprod]
+    ring
+
 /-- **Face formula** for the tangent model (division-free, no hypothesis). -/
 theorem tangentModel_update_seven (p p' q q' : K) (F : Fin 8 → K) (y : K) :
     tangentModel p p' q q' (update F 7 y) =
       (p * y + p') * tangentP q q' F + (q * y + q') * tangentR p p' q q' F := by
-  simp only [tangentModel, tangentP, tangentR, prod_erase_eq_ite, Fin.sum_univ_eight,
-    Fin.prod_univ_eight, Fin.sum_univ_seven, Fin.prod_univ_seven]
-  simp [update]
-  ring
+  rw [tangentModel_update]
+  have herase7 : (univ.erase (7 : Fin 8)) = univ.map (Fin.castSuccEmb (n := 7)) := by
+    ext j
+    simp only [mem_erase, mem_univ, and_true, mem_map, Fin.castSuccEmb_apply]
+    cases j using Fin.lastCases with
+    | last =>
+      refine ⟨fun h ↦ False.elim (h rfl), fun ⟨x, _, hx⟩ ↦ False.elim (Fin.castSucc_ne_last x hx)⟩
+    | cast j => exact ⟨fun _ ↦ ⟨j, trivial, rfl⟩, fun _ ↦ Fin.castSucc_ne_last j⟩
+  rw [herase7, prod_map, sum_map]
+  congr 1
 
 /-- The slope of the tangent model: `p P + q R`. -/
 theorem tangentModel_slope (p p' q q' : K) (F : Fin 8 → K) :
@@ -83,8 +111,8 @@ theorem tangentModel_solve (p p' q q' : K) (F : Fin 8 → K) :
 /-- **Multi-affinity** of the tangent model. -/
 theorem tangentModel_multiAffine (p p' q q' : K) : MultiAffine (tangentModel p p' q q') := by
   intro f i y
-  simp only [tangentModel, prod_erase_eq_ite, Fin.sum_univ_eight, Fin.prod_univ_eight]
-  fin_cases i <;> simp [update] <;> ring
+  rw [tangentModel_update, tangentModel_update, tangentModel_update]
+  ring
 
 /-! ## Conjugacy to the linear equation -/
 
@@ -310,26 +338,107 @@ private theorem powerset_map_tan {α β : Type*} [DecidableEq β] (s : Finset α
   · rintro ⟨u, hu, rfl⟩; exact ⟨u, hu, rfl⟩
   · rintro ⟨u, hu, rfl⟩; exact ⟨u, hu, rfl⟩
 
-/-- `∑_S β_{|S|} ∏_{i∈S} f i`, computed by splitting off the first coordinate. -/
-private def tanEsum : (n : ℕ) → (ℕ → K) → (Fin n → K) → K
-  | 0, β, _ => β 0
-  | n + 1, β, f =>
-    tanEsum n β (fun i ↦ f i.succ) + f 0 * tanEsum n (fun k ↦ β (k + 1)) (fun i ↦ f i.succ)
-
-private theorem sum_eq_tanEsum : ∀ (n : ℕ) (β : ℕ → K) (f : Fin n → K),
-    ∑ S : Finset (Fin n), β S.card * ∏ i ∈ S, f i = tanEsum n β f
-  | 0, β, f => by
-    rw [← powerset_univ, univ_eq_empty, powerset_empty, sum_singleton]; simp [tanEsum]
-  | n + 1, β, f => by
-    rw [← powerset_univ, Fin.univ_succ, cons_eq_insert, sum_powerset_insert (by simp),
-      powerset_map_tan, sum_map, sum_map, tanEsum, ← sum_eq_tanEsum n, ← sum_eq_tanEsum n,
-      mul_sum]
+/-- Binomial expansion of `∏ i : Fin n, (u * f i + u')` over subsets of `Fin n`. -/
+private theorem prod_add_eq_sum_powerset (n : ℕ) (u u' : K) (f : Fin n → K) :
+    ∏ i : Fin n, (u * f i + u') =
+      ∑ S : Finset (Fin n), (u ^ S.card * u' ^ (n - S.card)) * ∏ i ∈ S, f i := by
+  induction n with
+  | zero =>
+    rw [← powerset_univ, univ_eq_empty, powerset_empty, sum_singleton]
+    simp
+  | succ n ih =>
+    rw [Fin.prod_univ_succ, ih (fun i ↦ f i.succ)]
+    have hpow : (univ : Finset (Finset (Fin (n + 1)))) =
+        (univ : Finset (Fin (n + 1))).powerset := powerset_univ.symm
+    rw [hpow, Fin.univ_succ, cons_eq_insert, sum_powerset_insert (by simp),
+      powerset_map_tan, sum_map, sum_map, add_mul, mul_sum, mul_sum]
+    rw [add_comm]
     congr 1
     · refine sum_congr rfl fun T _ ↦ ?_
-      simp [card_map, prod_map]
+      have hcard : T.card ≤ n := by simpa using card_le_univ T
+      have hexp : n + 1 - T.card = (n - T.card) + 1 := by omega
+      simp only [RelEmbedding.coe_toEmbedding, mapEmbedding_apply, card_map, prod_map,
+        Function.Embedding.coeFn_mk, hexp, pow_succ]
+      ring
     · refine sum_congr rfl fun T _ ↦ ?_
       rw [card_insert_of_notMem (by simp), prod_insert (by simp)]
-      simp [card_map, prod_map]; ring
+      simp only [RelEmbedding.coe_toEmbedding, mapEmbedding_apply, card_map, prod_map,
+        Function.Embedding.coeFn_mk, Nat.succ_sub_succ_eq_sub, pow_succ]
+      ring
+
+/-- Directional derivative of `∏ i : Fin n, (u * f i + u')` along `(w * f i + w')`. -/
+private theorem tangent_sum_eq (n : ℕ) (w w' u u' : K) (f : Fin n → K) :
+    ∑ S : Finset (Fin n),
+        (((S.card : K) * w * u ^ (S.card - 1) * u' ^ (n - S.card) +
+          ((n - S.card : ℕ) : K) * w' * u ^ S.card * u' ^ (n - 1 - S.card)) *
+          ∏ i ∈ S, f i) =
+      ∑ i : Fin n, (w * f i + w') * ∏ j ∈ univ.erase i, (u * f j + u') := by
+  induction n with
+  | zero =>
+    rw [← powerset_univ, univ_eq_empty, powerset_empty, sum_singleton]
+    simp
+  | succ n ih =>
+    have hsplit_rhs :
+        ∑ i : Fin (n + 1), (w * f i + w') * ∏ j ∈ univ.erase i, (u * f j + u') =
+          (w * f 0 + w') * (∏ j : Fin n, (u * f j.succ + u')) +
+          (u * f 0 + u') * ∑ i : Fin n, (w * f i.succ + w') *
+            ∏ j ∈ univ.erase i, (u * f j.succ + u') := by
+      rw [Fin.sum_univ_succ, mul_sum]
+      congr 1
+      · congr 1
+        rw [Fin.univ_succ, cons_eq_insert, erase_insert (by simp), prod_map]
+        rfl
+      · refine sum_congr rfl fun i _ ↦ ?_
+        have h0 : (0 : Fin (n + 1)) ∈ univ.erase i.succ :=
+          mem_erase.mpr ⟨(Fin.succ_ne_zero i).symm, mem_univ _⟩
+        rw [← mul_prod_erase _ _ h0]
+        have herase : (univ.erase i.succ).erase (0 : Fin (n + 1)) =
+            (univ.erase i).map (Fin.succEmb n) := by
+          ext j
+          simp only [mem_erase, mem_univ, and_true, mem_map]
+          cases j using Fin.cases with
+          | zero => simp
+          | succ j =>
+            simp only [Fin.succ_inj, Fin.succEmb, Function.Embedding.coeFn_mk]
+            exact ⟨fun ⟨_, h⟩ ↦ ⟨j, fun he ↦ h (by rw [he]), rfl⟩,
+              fun ⟨j', hj', h⟩ ↦ h ▸ ⟨Fin.succ_ne_zero j', fun he ↦ hj' (Fin.succ_inj.mp he)⟩⟩
+        rw [herase, prod_map]
+        change (w * f i.succ + w') * ((u * f 0 + u') * ∏ x ∈ univ.erase i, (u * f x.succ + u')) = _
+        ring
+    rw [hsplit_rhs, prod_add_eq_sum_powerset, ← ih (fun i ↦ f i.succ)]
+    have hpow : (univ : Finset (Finset (Fin (n + 1)))) =
+        (univ : Finset (Fin (n + 1))).powerset := powerset_univ.symm
+    rw [hpow, Fin.univ_succ, cons_eq_insert, sum_powerset_insert (by simp),
+      powerset_map_tan, sum_map, sum_map, mul_sum, mul_sum, ← sum_add_distrib]
+    rw [← sum_add_distrib]
+    refine sum_congr rfl fun T _ ↦ ?_
+    have hcard : T.card ≤ n := by simpa using card_le_univ T
+    rw [card_insert_of_notMem (by simp), prod_insert (by simp)]
+    simp only [RelEmbedding.coe_toEmbedding, mapEmbedding_apply, card_map, prod_map,
+      Function.Embedding.coeFn_mk, Nat.succ_sub_succ_eq_sub]
+    have h1 : n + 1 - T.card = (n - T.card) + 1 := by omega
+    have hsub : n - 0 - (T.card + 1) = n - 1 - T.card := by omega
+    have hcast1 : ((n + 1 - T.card : ℕ) : K) = ((n - T.card : ℕ) : K) + 1 := by
+      rw [h1, Nat.cast_add, Nat.cast_one]
+    have hcast2 : (((T.card + 1 : ℕ) : K)) = (T.card : K) + 1 := by
+      rw [Nat.cast_add, Nat.cast_one]
+    have hterm_u : u * ((T.card : K) * w * u ^ (T.card - 1)) =
+        (T.card : K) * w * u ^ T.card := by
+      cases hc : T.card with
+      | zero => simp
+      | succ k => simp [pow_succ]; ring
+    have hterm_u' : u' * (((n - T.card : ℕ) : K) * w' * u ^ T.card * u' ^ (n - 1 - T.card)) =
+        ((n - T.card : ℕ) : K) * w' * u ^ T.card * u' ^ (n - T.card) := by
+      cases hn : n - T.card with
+      | zero => simp
+      | succ k =>
+        have : n - 1 - T.card = k := by omega
+        rw [this, pow_succ]
+        ring
+    rw [hcast1, hcast2, h1, hsub, pow_succ u' (n - T.card)]
+    linear_combination
+      (u' ^ (n - T.card) * f 0 * (∏ x ∈ T, f x.succ)) * hterm_u.symm +
+      (∏ x ∈ T, f x.succ) * hterm_u'.symm
 
 /-- **The tangent equation**: for
 `α_k = κ (k w u^(k−1) u'^(8−k) + (8−k) w' u^k u'^(7−k))` (natural subtraction in the
@@ -339,19 +448,19 @@ theorem equation_tangent {α : Fin 9 → K} {κ u u' w w' : K}
       ((8 - (k : ℕ) : ℕ) : K) * w' * u ^ (k : ℕ) * u' ^ (7 - (k : ℕ)))) :
     equation α = tangentModel (κ * w) (κ * w') u u' := by
   funext f
-  set β : ℕ → K := fun k ↦ κ * ((k : K) * w * u ^ (k - 1) * u' ^ (8 - k) +
-    ((8 - k : ℕ) : K) * w' * u ^ k * u' ^ (7 - k))
-  have hβ : equation α f = ∑ S : Finset (Fin 8), β S.card * ∏ i ∈ S, f i := by
+  have hβ : equation α f =
+      ∑ S : Finset (Fin 8),
+        (((S.card : K) * (κ * w) * u ^ (S.card - 1) * u' ^ (8 - S.card) +
+          ((8 - S.card : ℕ) : K) * (κ * w') * u ^ S.card * u' ^ (8 - 1 - S.card)) *
+          ∏ i ∈ S, f i) := by
     rw [equation]
     refine sum_congr rfl fun S _ ↦ ?_
     rw [h]
-    rfl
-  have hf : f = ![f 0, f 1, f 2, f 3, f 4, f 5, f 6, f 7] := by
-    ext i; fin_cases i <;> rfl
-  rw [hβ, sum_eq_tanEsum, hf]
-  simp only [tanEsum, tangentModel, prod_erase_eq_ite, Fin.sum_univ_eight, Fin.prod_univ_eight, β]
-  simp
-  ring
+    change κ * (((S.card : K) * w * u ^ (S.card - 1) * u' ^ (8 - S.card) +
+      ((8 - S.card : ℕ) : K) * w' * u ^ S.card * u' ^ (7 - S.card))) * ∏ i ∈ S, f i = _
+    ring
+  rw [hβ, tangent_sum_eq]
+  rfl
 
 /-- **Tangent coefficient vectors agree generically** over a characteristic-`0` field, if
 `κ ≠ 0` and `u w' − u' w ≠ 0`. -/

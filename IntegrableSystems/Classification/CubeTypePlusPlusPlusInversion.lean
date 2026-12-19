@@ -193,14 +193,70 @@ section QuarticAlt
 
 variable {K : Type*} [Field K]
 
+private theorem ofList_perm {L₁ L₂ : List (Finset (Fin 8) × ℤ)} (h : L₁.Perm L₂)
+    (S : Finset (Fin 8)) : ofList L₁ S = ofList L₂ S :=
+  (h.map _).sum_eq
+
+private theorem ofList_comp_invol (L : List (Finset (Fin 8) × ℤ))
+    (f : Finset (Fin 8) → Finset (Fin 8)) (hf : Involutive f) (S : Finset (Fin 8)) :
+    ofList L (f S) = ofList (L.map fun p ↦ (f p.1, p.2)) S := by
+  simp only [ofList, List.map_map]
+  congr 1
+  refine List.map_congr_left fun p _ ↦ ?_
+  have hiff : p.1 = f S ↔ f p.1 = S :=
+    ⟨fun h ↦ by rw [h, hf S], fun h ↦ by rw [← h, hf p.1]⟩
+  simp only [Function.comp_apply, hiff]
+
+private theorem ofList_comp_equiv (L : List (Finset (Fin 8) × ℤ))
+    (e : Finset (Fin 8) ≃ Finset (Fin 8)) (S : Finset (Fin 8)) :
+    ofList L (e S) = ofList (L.map fun p ↦ (e.symm p.1, p.2)) S := by
+  simp only [ofList, List.map_map]
+  congr 1
+  refine List.map_congr_left fun p _ ↦ ?_
+  have hiff : p.1 = e S ↔ e.symm p.1 = S :=
+    ⟨fun h ↦ by rw [h, e.symm_apply_apply], fun h ↦ by rw [← h, e.apply_symm_apply]⟩
+  simp only [Function.comp_apply, hiff]
+
+private theorem perm_of_nodup_subset {α : Type*} [DecidableEq α] {L₁ L₂ : List α}
+    (h1 : L₁.Nodup) (h2 : L₂.Nodup)
+    (h12 : L₁.all (· ∈ L₂) = true) (h21 : L₂.all (· ∈ L₁) = true) :
+    L₁.Perm L₂ :=
+  (List.perm_ext_iff_of_nodup h1 h2).mpr fun x ↦
+    ⟨fun hx ↦ by simpa using List.all_eq_true.mp h12 x hx,
+     fun hx ↦ by simpa using List.all_eq_true.mp h21 x hx⟩
+
 private theorem pppQ4Terms_compl :
     ∀ (m : Fin 6) (S : Finset (Fin 8)), ofList (pppQ4Terms m) Sᶜ = ofList (pppQ4Terms m) S := by
-  decide +kernel
+  intro m S
+  rw [ofList_comp_invol _ compl compl_involutive S]
+  refine ofList_perm ?_ S
+  have h1 : ∀ m : Fin 6, ((pppQ4Terms m).map fun p ↦ (p.1ᶜ, p.2)).Nodup := by decide
+  have h2 : ∀ m : Fin 6, (pppQ4Terms m).Nodup := by decide
+  have h12 : ∀ m : Fin 6,
+      (((pppQ4Terms m).map fun p ↦ (p.1ᶜ, p.2)).all (· ∈ pppQ4Terms m)) = true := by decide
+  have h21 : ∀ m : Fin 6,
+      ((pppQ4Terms m).all (· ∈ (pppQ4Terms m).map fun p ↦ (p.1ᶜ, p.2))) = true := by decide
+  exact perm_of_nodup_subset (h1 m) (h2 m) (h12 m) (h21 m)
 
 private theorem pppQ4Terms_gen :
     ∀ (i : Fin 3) (m : Fin 6) (S : Finset (Fin 8)),
       ofList (pppQ4Terms m) (S.map (gen i).toEmbedding) = ofList (pppQ4Terms m) S := by
-  decide +kernel
+  intro i m S
+  let e : Finset (Fin 8) ≃ Finset (Fin 8) := Equiv.finsetCongr (gen i)
+  change ofList (pppQ4Terms m) (e S) = ofList (pppQ4Terms m) S
+  rw [ofList_comp_equiv _ e S]
+  refine ofList_perm ?_ S
+  have h1 : ∀ (i : Fin 3) (m : Fin 6),
+      ((pppQ4Terms m).map fun p ↦ (p.1.map (gen i).symm.toEmbedding, p.2)).Nodup := by decide
+  have h2 : ∀ m : Fin 6, (pppQ4Terms m).Nodup := by decide
+  have h12 : ∀ (i : Fin 3) (m : Fin 6),
+      (((pppQ4Terms m).map fun p ↦ (p.1.map (gen i).symm.toEmbedding, p.2)).all
+        (· ∈ pppQ4Terms m)) = true := by decide
+  have h21 : ∀ (i : Fin 3) (m : Fin 6),
+      ((pppQ4Terms m).all
+        (· ∈ (pppQ4Terms m).map fun p ↦ (p.1.map (gen i).symm.toEmbedding, p.2))) = true := by
+    decide
+  exact perm_of_nodup_subset (h1 i m) (h2 m) (h12 i m) (h21 i m)
 
 private theorem pppQ4Terms_alt :
     ∀ S : Finset (Fin 8),
@@ -209,7 +265,28 @@ private theorem pppQ4Terms_alt :
       ofList (pppQ4Terms 4) (symmDiff S {1, 2, 3, 7}) = ofList (pppQ4Terms 1) S ∧
       ofList (pppQ4Terms 5) (symmDiff S {1, 2, 3, 7}) =
         (if S = ∅ then 1 else 0) + (if S = univ then 1 else 0) := by
-  decide +kernel
+  have hinv : Involutive fun S : Finset (Fin 8) ↦ symmDiff S {1, 2, 3, 7} :=
+    fun S ↦ symmDiff_symmDiff_cancel_right {1, 2, 3, 7} S
+  have hp1 : ((pppQ4Terms 1).map fun p ↦ (symmDiff p.1 {1, 2, 3, 7}, p.2)).Perm (pppQ4Terms 4) :=
+    perm_of_nodup_subset (by decide) (by decide) (by decide) (by decide)
+  have hp2 : ((pppQ4Terms 2).map fun p ↦ (symmDiff p.1 {1, 2, 3, 7}, p.2)).Perm (pppQ4Terms 2) :=
+    perm_of_nodup_subset (by decide) (by decide) (by decide) (by decide)
+  have hp4 : ((pppQ4Terms 4).map fun p ↦ (symmDiff p.1 {1, 2, 3, 7}, p.2)).Perm (pppQ4Terms 1) :=
+    perm_of_nodup_subset (by decide) (by decide) (by decide) (by decide)
+  have hp5 : ((pppQ4Terms 5).map fun p ↦ (symmDiff p.1 {1, 2, 3, 7}, p.2)) =
+      [(univ, 1), (∅, 1)] := by decide
+  intro S
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [ofList_comp_invol _ _ hinv S]; exact ofList_perm hp1 S
+  · rw [ofList_comp_invol _ _ hinv S]; exact ofList_perm hp2 S
+  · rw [ofList_comp_invol _ _ hinv S]; exact ofList_perm hp4 S
+  · rw [ofList_comp_invol _ _ hinv S, hp5]
+    simp only [ofList, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
+    by_cases h1 : S = ∅
+    · subst h1; decide
+    · by_cases h2 : S = univ
+      · subst h2; decide
+      · simp [h1, h2, Ne.symm h1, Ne.symm h2]
 
 /-- **Quartic vectors are inversion-invariant**: `invC (pppQ4Coeff A … F) = pppQ4Coeff A … F`. -/
 theorem invC_pppQ4Coeff (A B C D E F : K) :
